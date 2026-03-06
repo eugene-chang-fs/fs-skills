@@ -1,9 +1,9 @@
 ---
 name: fullstory-stable-selectors-web
-version: v3
+version: v4
 platform: web
 sdk: fullstory-browser
-description: Web implementation guide for stable selectors using HTML data-* attributes. Covers React, Angular, Vue, Svelte, Next.js, Astro, Solid.js, Web Components, and server-side templates. Includes TypeScript patterns and advanced scenarios.
+description: Web implementation guide for stable selectors using HTML data-* attributes following the Fullstory Data Attributes Guide convention (data-component, data-id, data-section, data-position, data-state). Covers React, Angular, Vue, Svelte, Next.js, Astro, Solid.js, Web Components, and server-side templates. Includes the Framework Approach (shared component auto-decoration) and TypeScript patterns.
 parent_skill: fullstory-stable-selectors
 related_skills:
   - fullstory-element-properties
@@ -13,14 +13,16 @@ related_skills:
 
 # Fullstory Stable Selectors — Web Implementation
 
-> **📚 Core Concepts**: See [SKILL.md](./SKILL.md) for naming conventions, taxonomy, and platform-agnostic principles.
-> **📱 Mobile Implementation**: See [SKILL-MOBILE.md](./SKILL-MOBILE.md) for iOS, Android, Flutter, React Native.
+> **Core Concepts**: See [SKILL.md](./SKILL.md) for naming conventions, taxonomy, the Two Approaches, and platform-agnostic principles.
+> **Mobile Implementation**: See [SKILL-MOBILE.md](./SKILL-MOBILE.md) for iOS, Android, Flutter, React Native.
 
 ---
 
 ## Overview
 
 This guide covers implementing stable selectors in **web applications** using HTML `data-*` attributes. These attributes provide stable, semantic identifiers that survive CSS-in-JS hash changes, build tool optimizations, and framework updates.
+
+This guide follows the Fullstory Data Attributes Guide convention with five core attributes: `data-component`, `data-id`, `data-section`, `data-position`, and `data-state`.
 
 ---
 
@@ -57,10 +59,10 @@ Add stable `data-*` attributes that survive build changes:
 <button class="Button_primaryButton__x7Ks2">Add to Cart</button>
 
 <!-- After: Stable selector -->
-<button 
+<button
   class="Button_primaryButton__x7Ks2"
-  data-component="ProductCard"
-  data-element="add-to-cart-button"
+  data-component="button"
+  data-id="add-to-cart"
 >
   Add to Cart
 </button>
@@ -78,21 +80,15 @@ Add stable `data-*` attributes that survive build changes:
 
 ## Web Attribute Reference
 
-### Primary Attributes
+### Core Attributes
 
-| Attribute | Purpose | Case | Example |
-|-----------|---------|------|---------|
-| `data-component` | Component boundary identifier | PascalCase | `ProductCard`, `CheckoutForm` |
-| `data-element` | Element role within component | kebab-case | `add-to-cart`, `price-display` |
-
-### Extended Attributes
-
-| Attribute | Purpose | When to Use |
-|-----------|---------|-------------|
-| `data-action` | Describes what happens on interaction | Buttons, links, toggles |
-| `data-state` | Current state of the element | Expandable, toggleable elements |
-| `data-variant` | Visual or functional variant | A/B tests, feature flags |
-| `data-testid` | Unified test/automation identifier | When aligning with E2E tests |
+| Attribute | Purpose | Example |
+|-----------|---------|---------|
+| `data-component` | Component **type** identifier | `card`, `button`, `accordion`, `form` |
+| `data-id` | Specific **instance** identifier (unique within parent section/component) | `wireless-headphones`, `add-to-cart`, `Get Demo` |
+| `data-section` | Major **page section** | `header`, `footer`, `navigation`, `hero` |
+| `data-position` | **Position** in a repeated list | `1`, `2`, `3` |
+| `data-state` | Current **state** of the component | `expanded`, `collapsed`, `loading`, `checked` |
 
 ### Development Attributes (Strip in Production)
 
@@ -103,37 +99,162 @@ Add stable `data-*` attributes that survive build changes:
 
 ---
 
-## Framework Implementations
+## Framework Approach: Shared Component Auto-Decoration
+
+The **Framework Approach** builds data attributes into shared, reusable components so every instance is automatically decorated. This is the recommended approach for teams with a design system or component library.
+
+### React Framework Component
+
+```jsx
+// components/FullstoryButton.jsx
+function FullstoryButton({ i18nKey, onClick, children, ...props }) {
+  const label = children || i18n.t(i18nKey);
+
+  return (
+    <button
+      data-component="button"
+      data-id={i18nKey}
+      onClick={onClick}
+      {...props}
+    >
+      {label}
+    </button>
+  );
+}
+
+// Usage — zero manual decoration needed
+<FullstoryButton i18nKey="checkout.submit" onClick={handleSubmit}>
+  Place Order
+</FullstoryButton>
+// Renders: <button data-component="button" data-id="checkout.submit">Place Order</button>
+```
+
+### React Framework Card
+
+```jsx
+// components/FullstoryCard.jsx
+function FullstoryCard({ id, position, children, ...props }) {
+  return (
+    <article
+      data-component="card"
+      data-id={id}
+      {...(position && { 'data-position': String(position) })}
+      {...props}
+    >
+      {children}
+    </article>
+  );
+}
+
+// Usage
+<FullstoryCard id="wireless-headphones" position={1}>
+  <h3>Wireless Headphones</h3>
+  <span>$149.99</span>
+</FullstoryCard>
+```
+
+### Angular Framework Directive
+
+```typescript
+// stable-selector.directive.ts
+import { Directive, ElementRef, Input, OnInit } from '@angular/core';
+
+@Directive({
+  selector: '[fsComponent], [fsId], [fsSection]'
+})
+export class StableSelectorDirective implements OnInit {
+  @Input() fsComponent: string;
+  @Input() fsId: string;
+  @Input() fsSection: string;
+  @Input() fsPosition: string;
+  @Input() fsState: string;
+
+  constructor(private el: ElementRef) {}
+
+  ngOnInit() {
+    if (this.fsComponent) {
+      this.el.nativeElement.setAttribute('data-component', this.fsComponent);
+    }
+    if (this.fsId) {
+      this.el.nativeElement.setAttribute('data-id', this.fsId);
+    }
+    if (this.fsSection) {
+      this.el.nativeElement.setAttribute('data-section', this.fsSection);
+    }
+    if (this.fsPosition) {
+      this.el.nativeElement.setAttribute('data-position', this.fsPosition);
+    }
+    if (this.fsState) {
+      this.el.nativeElement.setAttribute('data-state', this.fsState);
+    }
+  }
+}
+
+// Usage in template
+<div fsSection="checkout">
+  <button fsComponent="button" fsId="place-order">Place Order</button>
+</div>
+```
+
+### Vue Framework Directive
+
+```javascript
+// main.js
+app.directive('fs', {
+  mounted(el, binding) {
+    const { component, id, section, position, state } = binding.value;
+    if (component) el.setAttribute('data-component', component);
+    if (id) el.setAttribute('data-id', id);
+    if (section) el.setAttribute('data-section', section);
+    if (position) el.setAttribute('data-position', String(position));
+    if (state) el.setAttribute('data-state', state);
+  },
+  updated(el, binding) {
+    const { state } = binding.value;
+    if (state !== undefined) el.setAttribute('data-state', state);
+  }
+});
+
+// Usage in template
+<div v-fs="{ section: 'checkout' }">
+  <button v-fs="{ component: 'button', id: 'place-order' }">Place Order</button>
+</div>
+```
+
+---
+
+## Individual Element Decoration: Framework Examples
 
 ### React
 
 ```jsx
 // ProductCard.jsx
-function ProductCard({ product, onAddToCart }) {
+function ProductCard({ product, position, onAddToCart }) {
   return (
-    <div 
-      data-component="ProductCard"
-      data-element="card"
+    <article
+      data-component="card"
+      data-id={product.slug}
+      data-position={String(position)}
       className={styles.card}
     >
-      <img 
-        src={product.image} 
+      <img
+        src={product.image}
         alt={product.name}
-        data-element="product-image"
+        data-id="product-image"
       />
-      
-      <h3 data-element="product-name">{product.name}</h3>
-      
-      <span data-element="price">${product.price}</span>
-      
-      <button 
-        data-element="add-to-cart"
-        data-action="add-item"
+
+      <h3 data-id="product-name">{product.name}</h3>
+
+      <span data-id="price">${product.price}</span>
+
+      <button
+        data-component="button"
+        data-id="add-to-cart"
         onClick={() => onAddToCart(product)}
       >
         Add to Cart
       </button>
-    </div>
+    </article>
   );
 }
 ```
@@ -142,28 +263,32 @@ function ProductCard({ product, onAddToCart }) {
 
 ```jsx
 // useStableSelector.js
-export function useStableSelector(componentName) {
+export function useStableSelector(componentType) {
   return {
-    root: {
-      'data-component': componentName,
-    },
-    element: (name, action) => ({
-      'data-element': name,
-      ...(action && { 'data-action': action })
+    root: (id, extras = {}) => ({
+      'data-component': componentType,
+      'data-id': id,
+      ...extras,
+    }),
+    id: (name) => ({
+      'data-id': name,
+    }),
+    section: (name) => ({
+      'data-section': name,
     }),
   };
 }
 
 // Usage
-function ProductCard({ product }) {
-  const sel = useStableSelector('ProductCard');
-  
+function ProductCard({ product, position }) {
+  const sel = useStableSelector('card');
+
   return (
-    <div {...sel.root} {...sel.element('card')}>
-      <button {...sel.element('add-to-cart', 'add-item')}>
+    <article {...sel.root(product.slug, { 'data-position': String(position) })}>
+      <button {...sel.id('add-to-cart')} data-component="button">
         Add to Cart
       </button>
-    </div>
+    </article>
   );
 }
 ```
@@ -174,64 +299,30 @@ function ProductCard({ product }) {
 
 ```html
 <!-- product-card.component.html -->
-<article 
-  data-component="ProductCard"
-  data-element="card"
+<article
+  data-component="card"
+  [attr.data-id]="product.slug"
+  [attr.data-position]="position"
   class="product-card"
 >
-  <img 
-    [src]="product.image" 
+  <img
+    [src]="product.image"
     [alt]="product.name"
-    data-element="product-image"
+    data-id="product-image"
   />
-  
-  <h3 data-element="product-name">{{ product.name }}</h3>
-  
-  <span data-element="price">{{ product.price | currency }}</span>
-  
-  <button 
-    data-element="add-to-cart"
-    data-action="add-item"
+
+  <h3 data-id="product-name">{{ product.name }}</h3>
+
+  <span data-id="price">{{ product.price | currency }}</span>
+
+  <button
+    data-component="button"
+    data-id="add-to-cart"
     (click)="addToCart()"
   >
     Add to Cart
   </button>
 </article>
-```
-
-#### Angular Directive (Optional)
-
-```typescript
-// stable-selector.directive.ts
-import { Directive, ElementRef, Input, OnInit } from '@angular/core';
-
-@Directive({
-  selector: '[fsComponent], [fsElement]'
-})
-export class StableSelectorDirective implements OnInit {
-  @Input() fsComponent: string;
-  @Input() fsElement: string;
-  @Input() fsAction: string;
-  
-  constructor(private el: ElementRef) {}
-  
-  ngOnInit() {
-    if (this.fsComponent) {
-      this.el.nativeElement.setAttribute('data-component', this.fsComponent);
-    }
-    if (this.fsElement) {
-      this.el.nativeElement.setAttribute('data-element', this.fsElement);
-    }
-    if (this.fsAction) {
-      this.el.nativeElement.setAttribute('data-action', this.fsAction);
-    }
-  }
-}
-
-// Usage in template
-<div fsComponent="ProductCard" fsElement="card">
-  <button fsElement="add-to-cart" fsAction="add-item">Add to Cart</button>
-</div>
 ```
 
 ---
@@ -241,24 +332,25 @@ export class StableSelectorDirective implements OnInit {
 ```vue
 <!-- ProductCard.vue -->
 <template>
-  <article 
-    data-component="ProductCard"
-    data-element="card"
+  <article
+    data-component="card"
+    :data-id="product.slug"
+    :data-position="String(position)"
     class="product-card"
   >
-    <img 
-      :src="product.image" 
+    <img
+      :src="product.image"
       :alt="product.name"
-      data-element="product-image"
+      data-id="product-image"
     />
-    
-    <h3 data-element="product-name">{{ product.name }}</h3>
-    
-    <span data-element="price">{{ formatPrice(product.price) }}</span>
-    
-    <button 
-      data-element="add-to-cart"
-      data-action="add-item"
+
+    <h3 data-id="product-name">{{ product.name }}</h3>
+
+    <span data-id="price">{{ formatPrice(product.price) }}</span>
+
+    <button
+      data-component="button"
+      data-id="add-to-cart"
       @click="$emit('add-to-cart', product)"
     >
       Add to Cart
@@ -267,28 +359,9 @@ export class StableSelectorDirective implements OnInit {
 </template>
 
 <script setup>
-defineProps(['product']);
+defineProps(['product', 'position']);
 defineEmits(['add-to-cart']);
 </script>
-```
-
-#### Vue Directive (Optional)
-
-```javascript
-// main.js
-app.directive('fs', {
-  mounted(el, binding) {
-    const { component, element, action } = binding.value;
-    if (component) el.setAttribute('data-component', component);
-    if (element) el.setAttribute('data-element', element);
-    if (action) el.setAttribute('data-action', action);
-  }
-});
-
-// Usage in template
-<div v-fs="{ component: 'ProductCard', element: 'card' }">
-  <button v-fs="{ element: 'add-to-cart', action: 'add-item' }">Add to Cart</button>
-</div>
 ```
 
 ---
@@ -297,24 +370,25 @@ app.directive('fs', {
 
 ```svelte
 <!-- ProductCard.svelte -->
-<article 
-  data-component="ProductCard"
-  data-element="card"
+<article
+  data-component="card"
+  data-id={product.slug}
+  data-position={String(position)}
   class="product-card"
 >
-  <img 
-    src={product.image} 
+  <img
+    src={product.image}
     alt={product.name}
-    data-element="product-image"
+    data-id="product-image"
   />
-  
-  <h3 data-element="product-name">{product.name}</h3>
-  
-  <span data-element="price">${product.price}</span>
-  
-  <button 
-    data-element="add-to-cart"
-    data-action="add-item"
+
+  <h3 data-id="product-name">{product.name}</h3>
+
+  <span data-id="price">${product.price}</span>
+
+  <button
+    data-component="button"
+    data-id="add-to-cart"
     on:click={() => dispatch('addToCart', product)}
   >
     Add to Cart
@@ -324,6 +398,7 @@ app.directive('fs', {
 <script>
   import { createEventDispatcher } from 'svelte';
   export let product;
+  export let position;
   const dispatch = createEventDispatcher();
 </script>
 ```
@@ -338,9 +413,9 @@ Server components work identically—data attributes render to HTML:
 // app/products/[id]/page.tsx (Server Component)
 export default async function ProductPage({ params }: { params: { id: string } }) {
   const product = await getProduct(params.id);
-  
+
   return (
-    <main data-component="ProductPage" data-element="page">
+    <main data-section="product-detail">
       <ProductDetails product={product} />
       <AddToCartButton productId={product.id} />
     </main>
@@ -351,12 +426,11 @@ export default async function ProductPage({ params }: { params: { id: string } }
 'use client';
 function AddToCartButton({ productId }: { productId: string }) {
   const [loading, setLoading] = useState(false);
-  
+
   return (
     <button
-      data-component="AddToCartButton"
-      data-element="trigger"
-      data-action="add-to-cart"
+      data-component="button"
+      data-id="add-to-cart"
       data-state={loading ? 'loading' : 'idle'}
       onClick={handleClick}
     >
@@ -373,17 +447,17 @@ function AddToCartButton({ productId }: { productId: string }) {
 ```astro
 ---
 // ProductCard.astro
-const { product } = Astro.props;
+const { product, position } = Astro.props;
 ---
 
-<article 
-  data-component="ProductCard"
-  data-element="card"
-  data-product-id={product.id}
+<article
+  data-component="card"
+  data-id={product.slug}
+  data-position={String(position)}
 >
-  <img src={product.image} data-element="product-image" />
-  <h3 data-element="product-name">{product.name}</h3>
-  
+  <img src={product.image} data-id="product-image" />
+  <h3 data-id="product-name">{product.name}</h3>
+
   <!-- Interactive island -->
   <AddToCartButton client:visible productId={product.id} />
 </article>
@@ -395,14 +469,18 @@ const { product } = Astro.props;
 
 ```tsx
 // ProductCard.tsx
-function ProductCard(props: { product: Product }) {
+function ProductCard(props: { product: Product; position: number }) {
   return (
-    <article data-component="ProductCard" data-element="card">
-      <img src={props.product.image} data-element="product-image" />
-      <h3 data-element="product-name">{props.product.name}</h3>
+    <article
+      data-component="card"
+      data-id={props.product.slug}
+      data-position={String(props.position)}
+    >
+      <img src={props.product.image} data-id="product-image" />
+      <h3 data-id="product-name">{props.product.name}</h3>
       <button
-        data-element="add-to-cart"
-        data-action="add-item"
+        data-component="button"
+        data-id="add-to-cart"
         onClick={() => addToCart(props.product)}
       >
         Add to Cart
@@ -421,56 +499,56 @@ Create compile-time safety for your selector values:
 ```typescript
 // selectors.ts
 
-// Define your component names as a union type
-type ComponentName = 
-  | 'ProductCard'
-  | 'CheckoutForm'
-  | 'NavigationHeader'
-  | 'UserProfile'
-  | 'CartDrawer';
+// Define your component types
+type ComponentType =
+  | 'card'
+  | 'button'
+  | 'form'
+  | 'accordion'
+  | 'carousel'
+  | 'link'
+  | 'row'
+  | 'modal';
 
-// Define element names per component
-type ElementName<C extends ComponentName> = 
-  C extends 'ProductCard' ? 'card' | 'product-image' | 'product-name' | 'price' | 'add-to-cart' :
-  C extends 'CheckoutForm' ? 'form' | 'shipping-section' | 'payment-section' | 'submit-button' :
-  C extends 'CartDrawer' ? 'drawer' | 'item-list' | 'total' | 'checkout-button' :
-  string;
+// Define section names
+type SectionName =
+  | 'header'
+  | 'footer'
+  | 'navigation'
+  | 'hero'
+  | 'checkout'
+  | 'product-grid';
 
 // Type-safe selector builder
-interface StableSelectors<C extends ComponentName> {
-  'data-component': C;
-  'data-element'?: ElementName<C>;
-  'data-action'?: string;
+interface StableSelectors {
+  'data-component'?: ComponentType;
+  'data-id'?: string;
+  'data-section'?: SectionName;
+  'data-position'?: string;
   'data-state'?: string;
 }
 
 // Factory function
-export function createSelectors<C extends ComponentName>(
-  component: C
-): {
-  root: StableSelectors<C>;
-  element: (name: ElementName<C>, action?: string) => Partial<StableSelectors<C>>;
-} {
+export function fsComponent(type: ComponentType, id: string, extras?: Partial<StableSelectors>): StableSelectors {
   return {
-    root: { 'data-component': component },
-    element: (name, action) => ({
-      'data-element': name,
-      ...(action && { 'data-action': action })
-    })
+    'data-component': type,
+    'data-id': id,
+    ...extras,
   };
 }
 
+export function fsSection(name: SectionName): Pick<StableSelectors, 'data-section'> {
+  return { 'data-section': name };
+}
+
 // Usage
-function ProductCard({ product }: Props) {
-  const sel = createSelectors('ProductCard');
-  
+function ProductCard({ product, position }: Props) {
   return (
-    <div {...sel.root} {...sel.element('card')}>
-      {/* TypeScript will error if you use 'invalid-element' */}
-      <button {...sel.element('add-to-cart', 'add-item')}>
+    <article {...fsComponent('card', product.slug, { 'data-position': String(position) })}>
+      <button {...fsComponent('button', 'add-to-cart')}>
         Add to Cart
       </button>
-    </div>
+    </article>
   );
 }
 ```
@@ -484,23 +562,31 @@ function ProductCard({ product }: Props) {
 class ProductCard extends HTMLElement {
   connectedCallback() {
     const product = JSON.parse(this.getAttribute('product'));
-    
+    const position = this.getAttribute('position');
+
     this.innerHTML = `
-      <article data-component="ProductCard" data-element="card">
-        <img 
-          src="${product.image}" 
+      <article
+        data-component="card"
+        data-id="${product.slug}"
+        data-position="${position}"
+      >
+        <img
+          src="${product.image}"
           alt="${product.name}"
-          data-element="product-image"
+          data-id="product-image"
         />
-        <h3 data-element="product-name">${product.name}</h3>
-        <span data-element="price">$${product.price}</span>
-        <button data-element="add-to-cart" data-action="add-item">
+        <h3 data-id="product-name">${product.name}</h3>
+        <span data-id="price">$${product.price}</span>
+        <button
+          data-component="button"
+          data-id="add-to-cart"
+        >
           Add to Cart
         </button>
       </article>
     `;
-    
-    this.querySelector('[data-element="add-to-cart"]')
+
+    this.querySelector('[data-id="add-to-cart"]')
       .addEventListener('click', () => this.handleAddToCart(product));
   }
 }
@@ -514,24 +600,24 @@ customElements.define('product-card', ProductCard);
 
 ```html
 <!-- PHP/Blade -->
-<article data-component="ProductCard" data-element="card">
-  <img src="{{ $product->image }}" data-element="product-image" />
-  <h3 data-element="product-name">{{ $product->name }}</h3>
-  <button data-element="add-to-cart" data-action="add-item">Add to Cart</button>
+<article data-component="card" data-id="{{ $product->slug }}" data-position="{{ $position }}">
+  <img src="{{ $product->image }}" data-id="product-image" />
+  <h3 data-id="product-name">{{ $product->name }}</h3>
+  <button data-component="button" data-id="add-to-cart">Add to Cart</button>
 </article>
 
 <!-- Django -->
-<article data-component="ProductCard" data-element="card">
-  <img src="{{ product.image }}" data-element="product-image" />
-  <h3 data-element="product-name">{{ product.name }}</h3>
-  <button data-element="add-to-cart" data-action="add-item">Add to Cart</button>
+<article data-component="card" data-id="{{ product.slug }}" data-position="{{ forloop.counter }}">
+  <img src="{{ product.image }}" data-id="product-image" />
+  <h3 data-id="product-name">{{ product.name }}</h3>
+  <button data-component="button" data-id="add-to-cart">Add to Cart</button>
 </article>
 
 <!-- Rails ERB -->
-<article data-component="ProductCard" data-element="card">
-  <img src="<%= product.image %>" data-element="product-image" />
-  <h3 data-element="product-name"><%= product.name %></h3>
-  <button data-element="add-to-cart" data-action="add-item">Add to Cart</button>
+<article data-component="card" data-id="<%= product.slug %>" data-position="<%= position %>">
+  <img src="<%= product.image %>" data-id="product-image" />
+  <h3 data-id="product-name"><%= product.name %></h3>
+  <button data-component="button" data-id="add-to-cart">Add to Cart</button>
 </article>
 ```
 
@@ -542,17 +628,26 @@ customElements.define('product-card', ProductCard);
 ### Searching by CSS Selector
 
 ```
-# Find all ProductCard components
-css selector: [data-component="ProductCard"]
+# Find all card components
+css selector: [data-component="card"]
 
-# Find add-to-cart buttons
-css selector: [data-element="add-to-cart"]
+# Find a specific card by instance id
+css selector: [data-id="wireless-headphones"]
 
-# Find add-to-cart within ProductCard
-css selector: [data-component="ProductCard"] [data-element="add-to-cart"]
+# Find add-to-cart buttons within cards
+css selector: [data-component="card"] [data-id="add-to-cart"]
 
-# Find buttons with specific action
-css selector: [data-action="add-item"]
+# Find all elements in a specific section
+css selector: [data-section="additional-resources"]
+
+# Find cards in a specific section
+css selector: [data-section="additional-resources"] [data-component="card"]
+
+# Find cards in position 1
+css selector: [data-position="1"]
+
+# Find expanded accordions
+css selector: [data-component="accordion"][data-state="expanded"]
 ```
 
 ### Creating Defined Elements
@@ -561,19 +656,21 @@ When creating defined elements in Fullstory, use stable selectors:
 
 | Element Name | Selector |
 |--------------|----------|
-| Add to Cart Button | `[data-element="add-to-cart"]` |
-| Product Card | `[data-component="ProductCard"]` |
-| Search Input | `[data-element="search-input"]` |
-| Checkout Submit | `[data-component="CheckoutForm"] [data-element="submit-button"]` |
+| Add to Cart Button | `[data-id="add-to-cart"]` |
+| Product Card | `[data-component="card"][data-id="wireless-headphones"]` |
+| Search Input | `[data-id="search-input"]` |
+| Checkout Submit | `[data-section="checkout"] [data-id="place-order"]` |
+| First Card Position | `[data-component="card"][data-position="1"]` |
 
 ### Combining with Element Properties
 
 Stable selectors and Element Properties work together:
 
 ```html
-<div 
-  data-component="ProductCard"
-  data-element="card"
+<div
+  data-component="card"
+  data-id="wireless-headphones"
+  data-position="1"
   data-fs-element="Product Card"
   data-fs-properties-schema='{"product_id":"string","price":"real"}'
   data-product-id="SKU-123"
@@ -585,8 +682,9 @@ Stable selectors and Element Properties work together:
 
 | Attribute | Purpose |
 |-----------|---------|
-| `data-component` | Stable selector for searching |
-| `data-element` | Stable selector for specific element |
+| `data-component` | Stable selector for searching by component type |
+| `data-id` | Stable selector for specific instance |
+| `data-position` | Stable selector for position in list |
 | `data-fs-element` | Fullstory defined element name |
 | `data-fs-properties-schema` | Fullstory element properties schema |
 
@@ -596,23 +694,23 @@ Many teams use `data-testid` for Cypress/Playwright. You can unify:
 
 ```html
 <!-- Option 1: Use both (redundant but safe) -->
-<button 
-  data-element="add-to-cart"
+<button
+  data-id="add-to-cart"
   data-testid="add-to-cart-button"
 >Add</button>
 
-<!-- Option 2: Configure test tools to use data-element -->
+<!-- Option 2: Configure test tools to use data-id -->
 ```
 
 ```javascript
 // cypress.config.js
 Cypress.SelectorPlayground.defaults({
-  selectorPriority: ['data-element', 'data-component', 'data-testid', 'id']
+  selectorPriority: ['data-id', 'data-component', 'data-section', 'data-testid', 'id']
 });
 
 // playwright.config.js
 use: {
-  testIdAttribute: 'data-element'
+  testIdAttribute: 'data-id'
 }
 ```
 
@@ -623,27 +721,39 @@ use: {
 ### Example 1: E-commerce Product Grid
 
 ```html
-<section data-component="ProductGrid" data-element="grid">
-  <h2 data-element="section-title">Featured Products</h2>
-  
-  <div data-element="product-list">
-    <article data-component="ProductCard" data-element="card">
-      <img src="..." data-element="product-image" />
-      <h3 data-element="product-name">Wireless Headphones</h3>
-      <div data-element="pricing">
-        <span data-element="current-price">$149.99</span>
-        <span data-element="original-price">$199.99</span>
+<section data-section="featured-products">
+  <h2 data-id="section-title">Featured Products</h2>
+
+  <div data-id="product-list">
+    <article
+      data-component="card"
+      data-id="wireless-headphones"
+      data-position="1"
+    >
+      <img src="..." data-id="product-image" />
+      <h3 data-id="product-name">Wireless Headphones</h3>
+      <div data-id="pricing">
+        <span data-id="current-price">$149.99</span>
+        <span data-id="original-price">$199.99</span>
       </div>
-      <div data-element="actions">
-        <button data-element="add-to-cart" data-action="add-item">Add to Cart</button>
-        <button data-element="wishlist" data-action="save-item">♡</button>
+      <div data-id="actions">
+        <button data-component="button" data-id="add-to-cart">Add to Cart</button>
+        <button data-component="button" data-id="wishlist">Save</button>
       </div>
     </article>
+
+    <article
+      data-component="card"
+      data-id="noise-canceling-earbuds"
+      data-position="2"
+    >
+      <!-- same structure, different instance -->
+    </article>
   </div>
-  
-  <nav data-element="pagination">
-    <button data-element="prev-page" data-action="navigate-prev">Previous</button>
-    <button data-element="next-page" data-action="navigate-next">Next</button>
+
+  <nav data-component="navigation" data-id="pagination">
+    <button data-component="button" data-id="prev-page">Previous</button>
+    <button data-component="button" data-id="next-page">Next</button>
   </nav>
 </section>
 ```
@@ -651,66 +761,86 @@ use: {
 ### Example 2: Multi-Step Form
 
 ```html
-<form data-component="CheckoutForm" data-element="form">
-  <nav data-element="step-indicator">
-    <span data-element="step" data-step="shipping" data-state="active">Shipping</span>
-    <span data-element="step" data-step="payment">Payment</span>
-    <span data-element="step" data-step="review">Review</span>
+<form data-section="checkout">
+  <nav data-component="navigation" data-id="step-indicator">
+    <span data-id="step-shipping" data-state="active">Shipping</span>
+    <span data-id="step-payment" data-state="pending">Payment</span>
+    <span data-id="step-review" data-state="pending">Review</span>
   </nav>
-  
-  <fieldset data-element="shipping-step">
-    <div data-element="name-field">
+
+  <fieldset data-component="form" data-id="shipping">
+    <div data-id="name-field">
       <label>Full Name</label>
-      <input type="text" data-element="name-input" />
+      <input type="text" data-id="name-input" />
     </div>
-    <div data-element="address-field">
+    <div data-id="address-field">
       <label>Address</label>
-      <input type="text" data-element="address-input" />
+      <input type="text" data-id="address-input" />
     </div>
   </fieldset>
-  
+
   <!-- Payment step (with privacy) -->
-  <fieldset data-element="payment-step" class="fs-exclude">
-    <div data-element="card-field">
+  <fieldset data-component="form" data-id="payment" class="fs-exclude">
+    <div data-id="card-field">
       <label>Card Number</label>
-      <input type="text" data-element="card-input" />
+      <input type="text" data-id="card-input" />
     </div>
   </fieldset>
-  
-  <div data-element="form-actions">
-    <button type="button" data-element="back-button" data-action="go-back">Back</button>
-    <button type="submit" data-element="submit-button" data-action="submit-form">Continue</button>
+
+  <div data-id="form-actions">
+    <button data-component="button" data-id="back" type="button">Back</button>
+    <button data-component="button" data-id="continue" type="submit">Continue</button>
   </div>
 </form>
 ```
 
-### Example 3: Navigation with Dropdowns
+### Example 3: Navigation with Sections
 
 ```html
-<header data-component="SiteHeader" data-element="header">
-  <a href="/" data-element="logo">
-    <img src="logo.svg" alt="Company" />
-  </a>
-  
-  <nav data-component="MainNav" data-element="navigation">
-    <ul data-element="nav-list">
-      <li data-element="nav-item">
-        <a href="/products" data-element="nav-link">Products</a>
-        <ul data-element="dropdown-menu" data-state="collapsed">
-          <li><a href="/products/shoes" data-element="dropdown-item">Shoes</a></li>
-          <li><a href="/products/bags" data-element="dropdown-item">Bags</a></li>
-        </ul>
-      </li>
-    </ul>
-  </nav>
-  
-  <div data-element="header-actions">
-    <button data-element="search-toggle" data-action="toggle-search">🔍</button>
-    <a href="/cart" data-element="cart-link">
-      Cart (<span data-element="cart-count">3</span>)
+<div data-section="site-header">
+  <div data-component="notification-bar" data-id="promo-banner" />
+
+  <div data-section="navigation">
+    <a href="/" data-id="logo">
+      <img src="logo.svg" alt="Company" />
     </a>
+
+    <nav data-component="navigation" data-id="main-nav">
+      <ul data-id="nav-list">
+        <li>
+          <a href="/products" data-component="link" data-id="Product" data-position="1">Products</a>
+          <ul data-component="menu" data-id="products-dropdown" data-state="collapsed">
+            <li><a href="/products/shoes" data-component="link" data-id="shoes">Shoes</a></li>
+            <li><a href="/products/bags" data-component="link" data-id="bags">Bags</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <div data-id="header-actions">
+      <button data-component="button" data-id="search-toggle">Search</button>
+      <a href="/cart" data-component="link" data-id="cart-link">
+        Cart (<span data-id="cart-count" data-state="3">3</span>)
+      </a>
+      <button data-component="button" data-id="Get Demo">Get Demo</button>
+    </div>
   </div>
-</header>
+</div>
+```
+
+### Example 4: Nested Sections (from Data Attributes Guide)
+
+```html
+<div data-section="behavioral-data">
+  <div data-component="stackable-elements" data-id="use case">
+     <div data-component="row" data-position="1" data-id="user specific discounts">
+     </div>
+  </div>
+  <div data-component="stackable-elements" data-id="business impact">
+     <div data-component="row" data-position="1" data-id="increase conversion rates">
+     </div>
+  </div>
+</div>
 ```
 
 ---
@@ -721,21 +851,21 @@ use: {
 
 ```html
 <!-- ❌ BAD: Names are too generic -->
-<div data-component="Component">
-  <img data-element="image" />
-  <span data-element="text" />
-  <button data-element="button">Click</button>
+<div data-component="component">
+  <img data-id="image" />
+  <span data-id="text" />
+  <button data-id="button">Click</button>
 </div>
 ```
 
-**Why it's bad:** Every component has "image", "text", "button" - searches return everything.
+**Why it's bad:** Every component has "image", "text", "button" — searches return everything.
 
 **✅ CORRECTED:**
 ```html
-<div data-component="ProductCard">
-  <img data-element="product-image" />
-  <span data-element="product-name" />
-  <button data-element="add-to-cart">Click</button>
+<div data-component="card" data-id="wireless-headphones">
+  <img data-id="product-image" />
+  <span data-id="product-name" />
+  <button data-component="button" data-id="add-to-cart">Click</button>
 </div>
 ```
 
@@ -743,10 +873,10 @@ use: {
 
 ```html
 <!-- ❌ BAD: Position-based naming -->
-<div data-component="ProductList">
-  <div data-element="item-0">First product</div>
-  <div data-element="item-1">Second product</div>
-  <div data-element="item-2">Third product</div>
+<div data-section="product-list">
+  <div data-id="item-0">First product</div>
+  <div data-id="item-1">Second product</div>
+  <div data-id="item-2">Third product</div>
 </div>
 ```
 
@@ -754,10 +884,10 @@ use: {
 
 **✅ CORRECTED:**
 ```html
-<div data-component="ProductList">
-  <div data-element="product-item" data-product-id="SKU-A">First product</div>
-  <div data-element="product-item" data-product-id="SKU-B">Second product</div>
-  <div data-element="product-item" data-product-id="SKU-C">Third product</div>
+<div data-section="product-list">
+  <div data-component="card" data-id="SKU-A" data-position="1">First product</div>
+  <div data-component="card" data-id="SKU-B" data-position="2">Second product</div>
+  <div data-component="card" data-id="SKU-C" data-position="3">Third product</div>
 </div>
 ```
 
@@ -765,18 +895,36 @@ use: {
 
 ```html
 <!-- ❌ BAD: Named by appearance -->
-<button data-element="blue-button">Primary Action</button>
-<button data-element="gray-button">Secondary Action</button>
-<div data-element="left-sidebar">Navigation</div>
+<button data-id="blue-button">Primary Action</button>
+<button data-id="gray-button">Secondary Action</button>
+<div data-id="left-sidebar">Navigation</div>
 ```
 
 **Why it's bad:** If design changes (blue → green, sidebar moves right), names become wrong.
 
 **✅ CORRECTED:**
 ```html
-<button data-element="primary-action">Primary Action</button>
-<button data-element="secondary-action">Secondary Action</button>
-<div data-element="side-navigation">Navigation</div>
+<button data-component="button" data-id="primary-action">Primary Action</button>
+<button data-component="button" data-id="secondary-action">Secondary Action</button>
+<nav data-section="navigation">Navigation</nav>
+```
+
+### Example 4: Missing Component Type
+
+```html
+<!-- ❌ BAD: data-id without data-component context -->
+<div data-id="wireless-headphones">
+  <button data-id="add-to-cart">Add</button>
+</div>
+```
+
+**Why it's bad:** No component type means you can't search for "all cards" or "all buttons."
+
+**✅ CORRECTED:**
+```html
+<div data-component="card" data-id="wireless-headphones">
+  <button data-component="button" data-id="add-to-cart">Add</button>
+</div>
 ```
 
 ---
@@ -791,13 +939,14 @@ For virtualized content where DOM elements are recycled:
 // React with react-window
 function VirtualizedProductList({ products }) {
   return (
-    <div data-component="ProductList" data-element="virtual-container">
+    <div data-section="product-list">
       <FixedSizeList height={600} itemCount={products.length} itemSize={120}>
         {({ index, style }) => (
           <div
             style={style}
-            data-element="product-row"
-            data-product-id={products[index].id}  // Stable ID, not position!
+            data-component="card"
+            data-id={products[index].slug}      // Stable business ID, not position!
+            data-position={String(index + 1)}    // Position for analytics
           >
             <ProductCard product={products[index]} />
           </div>
@@ -808,7 +957,7 @@ function VirtualizedProductList({ products }) {
 }
 ```
 
-**Key Principle**: Use stable business identifiers (`data-product-id`), not positional indices.
+**Key Principle**: Use `data-id` with a stable business identifier and `data-position` separately for analytics.
 
 ---
 
@@ -822,18 +971,18 @@ class ProductCard extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
   }
-  
+
   connectedCallback() {
     // Set attributes on the host element (light DOM)
-    this.setAttribute('data-component', 'ProductCard');
-    this.setAttribute('data-element', 'card');
-    
+    this.setAttribute('data-component', 'card');
+    this.setAttribute('data-id', this.getAttribute('product-slug'));
+
     // Shadow DOM content also gets attributes
     this.shadowRoot.innerHTML = `
       <style>/* encapsulated styles */</style>
       <article>
         <slot name="image"></slot>
-        <button data-element="add-to-cart" data-action="add-item">
+        <button data-component="button" data-id="add-to-cart">
           <slot name="button-text">Add to Cart</slot>
         </button>
       </article>
@@ -852,55 +1001,55 @@ When multiple teams own different parts of the UI, namespace your selectors:
 
 ```html
 <!-- Team Checkout owns this -->
-<div 
-  data-component="Checkout.PaymentForm"
+<div
+  data-section="checkout"
   data-team="checkout"
-  data-element="form"
 >
-  <button data-element="submit-payment">Pay</button>
+  <div data-component="form" data-id="payment">
+    <button data-component="button" data-id="submit-payment">Pay</button>
+  </div>
 </div>
 
 <!-- Team Catalog owns this -->
-<div 
-  data-component="Catalog.ProductCard"
+<div
+  data-section="catalog"
   data-team="catalog"
-  data-element="card"
 >
-  <button data-element="add-to-cart">Add</button>
+  <div data-component="card" data-id="wireless-headphones">
+    <button data-component="button" data-id="add-to-cart">Add</button>
+  </div>
 </div>
 ```
 
-**Namespace Convention**: `{Team}.{Component}` prevents collisions.
+**Namespace Convention**: Use `data-section` or a custom `data-team` attribute to prevent collisions across teams.
 
 ---
 
 ### A/B Tests and Feature Flags
 
-Track variants for analysis:
+Track variants for analysis using `data-state` or a custom `data-variant`:
 
 ```html
 <!-- Variant A: Original -->
 <button
-  data-component="CTAButton"
-  data-element="hero-cta"
-  data-variant="control"
-  data-experiment="homepage-cta-2024"
+  data-component="button"
+  data-id="hero-cta"
+  data-state="control"
 >
   Get Started
 </button>
 
 <!-- Variant B: Test -->
 <button
-  data-component="CTAButton"
-  data-element="hero-cta"
-  data-variant="treatment-green"
-  data-experiment="homepage-cta-2024"
+  data-component="button"
+  data-id="hero-cta"
+  data-state="treatment-green"
 >
   Start Free Trial
 </button>
 ```
 
-**In Fullstory**: Search by `[data-experiment="homepage-cta-2024"][data-variant="treatment-green"]` to analyze specific variants.
+**In Fullstory**: Search by `[data-id="hero-cta"][data-state="treatment-green"]` to analyze specific variants.
 
 ---
 
@@ -912,11 +1061,11 @@ Ensure selectors are present when content loads:
 // React with Suspense
 function ProductDetails({ productId }) {
   return (
-    <Suspense 
+    <Suspense
       fallback={
-        <div 
-          data-component="ProductDetails" 
-          data-element="skeleton" 
+        <div
+          data-component="card"
+          data-id="product-details"
           data-state="loading"
         >
           Loading...
@@ -930,11 +1079,11 @@ function ProductDetails({ productId }) {
 
 function ProductDetailsContent({ productId }) {
   const product = use(fetchProduct(productId));
-  
+
   return (
-    <div 
-      data-component="ProductDetails" 
-      data-element="content"
+    <div
+      data-component="card"
+      data-id="product-details"
       data-state="loaded"
     >
       {/* content */}
@@ -953,10 +1102,10 @@ For same-origin iframes, selectors work normally. For cross-origin:
 
 ```html
 <!-- Parent page -->
-<iframe 
+<iframe
   src="https://checkout.example.com/embed"
-  data-component="CheckoutEmbed"
-  data-element="iframe"
+  data-component="iframe"
+  data-id="checkout-embed"
   title="Checkout"
 ></iframe>
 ```
@@ -971,7 +1120,7 @@ For same-origin iframes, selectors work normally. For cross-origin:
 
 **Check in browser DevTools:**
 1. Inspect the element
-2. Verify `data-component` and `data-element` attributes exist
+2. Verify `data-component`, `data-id`, `data-section` attributes exist
 3. Check for typos in attribute names
 
 **Common issues:**
@@ -981,11 +1130,11 @@ For same-origin iframes, selectors work normally. For cross-origin:
 
 ### Too Many Search Results
 
-**Problem:** Searching `[data-element="button"]` returns hundreds of results
+**Problem:** Searching `[data-component="button"]` returns hundreds of results
 
 **Solution:** Be more specific:
 ```
-[data-component="ProductCard"] [data-element="add-to-cart"]
+[data-section="checkout"] [data-id="place-order"]
 ```
 
 ### Attributes Stripped in Production
@@ -1015,8 +1164,8 @@ When helping web developers implement stable selectors:
 ### Web-Specific Guidance
 
 1. **Use `data-*` attributes** — HTML standard, works everywhere
-2. **Primary: `data-component` + `data-element`** — Component boundary + element role
-3. **Extended: `data-action`, `data-state`, `data-variant`** — CUA/AI readiness
+2. **Five core attributes**: `data-component` (type), `data-id` (instance), `data-section` (area), `data-position` (slot), `data-state` (state)
+3. **Ask about approach**: Framework (shared components) vs Individual Element decoration
 4. **Combine with Element Properties** — `data-fs-element` for Fullstory analytics
 5. **Combine with ARIA** — `aria-label` for accessibility + AI understanding
 
@@ -1024,21 +1173,22 @@ When helping web developers implement stable selectors:
 
 | Framework | Notes |
 |-----------|-------|
-| React/Next.js | Works in Server Components; use hooks for DRY code |
-| Angular | Use directives for consistency |
-| Vue | Use directives or simple attributes |
+| React/Next.js | Works in Server Components; use hooks for DRY code; Framework approach via wrapper components |
+| Angular | Use directives for consistency; Framework approach via shared directives |
+| Vue | Use directives or simple attributes; Framework approach via shared components |
 | Svelte | Direct attributes; simple approach |
 | Astro | Works in both static and hydrated islands |
 
 ### Implementation Checklist (Web)
 
 ```markdown
-□ Add data-component to component roots
-□ Add data-element to interactive elements
-□ Add data-action for buttons/links
-□ Add data-state for stateful elements
+□ Choose approach (Framework vs Individual vs Hybrid)
+□ Add data-section to major page areas (header, footer, nav)
+□ Add data-component + data-id to component instances
+□ Add data-position to repeated/listed elements
+□ Add data-state for stateful elements (accordions, toggles)
 □ Verify attributes in production build
-□ Configure E2E tools to use data-element
+□ Configure E2E tools to use data-id selectors
 □ Create Fullstory defined elements with CSS selectors
 ```
 
@@ -1047,6 +1197,7 @@ When helping web developers implement stable selectors:
 ## REFERENCE LINKS
 
 ### Fullstory Documentation
+- **Data Attributes Guide**: See `fullstory-stable-selectors/SKILL.md` for the full attribute reference
 - **CSS Selectors in Search**: https://help.fullstory.com/hc/en-us/articles/360020623294
 - **Defined Elements**: https://help.fullstory.com/hc/en-us/articles/360020828113
 - **Element Properties**: ../core/fullstory-element-properties/SKILL.md

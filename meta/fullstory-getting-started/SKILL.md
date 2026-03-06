@@ -148,7 +148,7 @@ Each core skill provides **complete guidance** for one Fullstory API. **Always s
 | `fullstory-anonymize-users` | Session anonymization | **SKILL.md** | SKILL-WEB.md or SKILL-MOBILE.md |
 | `fullstory-user-properties` | User attributes | **SKILL.md** | SKILL-WEB.md or SKILL-MOBILE.md |
 | `fullstory-page-properties` | Page/screen context | **SKILL.md** | SKILL-WEB.md or SKILL-MOBILE.md |
-| `fullstory-element-properties` | Interaction context | **SKILL.md** | SKILL-WEB.md or SKILL-MOBILE.md |
+| `fullstory-element-properties` | Interaction context | **SKILL.md** | SKILL-WEB.md, SKILL-IOS.md, SKILL-ANDROID.md, etc. |
 | `fullstory-analytics-events` | Custom events | **SKILL.md** | SKILL-WEB.md or SKILL-MOBILE.md |
 | `fullstory-privacy-controls` | Mask/exclude elements | **SKILL.md** | SKILL-WEB.md or SKILL-MOBILE.md |
 | `fullstory-user-consent` | GDPR/CCPA consent | **SKILL.md** | SKILL-WEB.md or SKILL-MOBILE.md |
@@ -184,7 +184,7 @@ Meta skills don't replace core skills — they help you **use core skills effect
 
 | Framework Skill | Purpose |
 |-----------------|---------|
-| `fullstory-stable-selectors` | Stable identifiers for Fullstory search, testing, and AI agents (CUA) |
+| `fullstory-stable-selectors` | Stable identifiers using the Data Attributes Guide convention (data-component, data-id, data-section, data-position, data-state). Supports Framework approach (shared components) and Individual Element decoration — **agents should ask users which approach they prefer** |
 | `fullstory-test-automation` | Generate test automation from decorated codebases |
 
 ---
@@ -230,6 +230,36 @@ For **Android**, you can use the in-repo setup guide so the AI companion can app
 - **Use this when**: You want copy-paste-free setup and are starting a new Android integration.
 
 After the agent applies the edits, continue with the core skills’ **SKILL-MOBILE.md** files for API usage (identify, events, properties, privacy).
+
+### iOS: Agent-assisted setup
+
+For **iOS**, you can use the in-repo setup guide so the AI companion can apply the changes for you:
+
+- **File**: [SKILL-IOS.md](./SKILL-IOS.md) (in this folder)
+- **Flow**: The agent will **prompt you for your Fullstory Org ID**, check if the project uses CocoaPods or Swift Package Manager, then insert the correct pod/package, add the Build Phase script, and configure `Info.plist`.
+- **Use this when**: You want copy-paste-free setup and are starting a new iOS integration.
+
+After the agent applies the edits, continue with the core skills' **SKILL-MOBILE.md** files for API usage (identify, events, properties, privacy).
+
+### Flutter: Agent-assisted setup
+
+For **Flutter**, you can use the in-repo setup guide so the AI companion can apply the changes for you:
+
+- **File**: [SKILL-FLUTTER.md](./SKILL-FLUTTER.md) (in this folder)
+- **Flow**: The agent will **prompt you for your Fullstory Org ID**, apply Android native Gradle setup, run `flutter pub add fullstory_flutter`, then modify your Dart entry-point (`runApp` → `runFullstoryApp`, etc.) with the required import.
+- **Use this when**: You want copy-paste-free setup and are starting a new Flutter integration.
+
+After the agent applies the edits, continue with the core skills' **SKILL-FLUTTER.md** files for API usage (identify, events, properties, privacy).
+
+### React Native: Agent-assisted setup
+
+For **React Native**, you can use the in-repo setup guide so the AI companion can apply the changes for you:
+
+- **File**: [SKILL-REACT-NATIVE.md](./SKILL-REACT-NATIVE.md) (in this folder)
+- **Flow**: The agent will **prompt you for your Fullstory Org ID**, then guide through npm/yarn installation, iOS pod install, Info.plist configuration, and Android Gradle setup.
+- **Use this when**: You want copy-paste-free setup and are starting a new React Native integration.
+
+After the agent applies the edits, continue with the core skills' **SKILL-REACT-NATIVE.md** files for API usage (identify, events, properties, privacy).
 
 ### After SDK Installation
 
@@ -685,6 +715,20 @@ When helping developers with Fullstory implementation:
 - Then identification (login/logout)
 - Add page properties (pageName is crucial for Journeys)
 - Then events and element properties
+
+### 5b. Ask About Decoration Approach Before Implementing Stable Selectors
+
+When a developer wants to add data attributes or stable selectors, **ask which approach they prefer before generating code**:
+
+> "Would you like to build data attributes into shared components (**Framework approach** — recommended for teams with design systems) or add them to individual elements directly (**Individual Element approach** — works with any codebase)?"
+
+| Approach | Best For | Benefits | Considerations |
+|----------|----------|----------|----------------|
+| **Framework** (shared components auto-decorate) | Teams with design systems or component libraries | Zero effort for consuming devs, consistent naming, scales automatically | Requires shared component library investment |
+| **Individual Element** (manual decoration) | Any codebase, immediate results | No dependencies, full control, test automation friendly | Manual effort, risk of inconsistency |
+| **Hybrid** (most teams) | Practical mix | Framework for shared components + Individual for custom elements | Good default recommendation |
+
+This follows the Fullstory Data Attributes Guide convention with five core attributes: `data-component`, `data-id`, `data-section`, `data-position`, `data-state`. See `fullstory-stable-selectors/SKILL.md` for the full Two Approaches section.
 
 ### 6. Skill Loading Strategy
 

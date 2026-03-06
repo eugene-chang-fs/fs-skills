@@ -18,14 +18,20 @@ related_skills:
   - fullstory-saas
 implementation_files:
   - SKILL-WEB.md
-  - SKILL-MOBILE.md
+  - SKILL-IOS.md
+  - SKILL-ANDROID.md
+  - SKILL-REACT-NATIVE.md
+  - SKILL-FLUTTER.md
 ---
 
 # Fullstory Element Properties API
 
 > **Implementation Files**: This document covers core concepts. For code examples, see:
 > - [SKILL-WEB.md](./SKILL-WEB.md) — JavaScript/TypeScript (Browser)
-> - [SKILL-MOBILE.md](./SKILL-MOBILE.md) — iOS, Android, Flutter, React Native
+> - [SKILL-IOS.md](./SKILL-IOS.md) — iOS (Swift/SwiftUI)
+> - [SKILL-ANDROID.md](./SKILL-ANDROID.md) — Android (Kotlin/Java)
+> - [SKILL-REACT-NATIVE.md](./SKILL-REACT-NATIVE.md) — React Native
+> - [SKILL-FLUTTER.md](./SKILL-FLUTTER.md) — Flutter (Dart)
 
 ## Overview
 
@@ -315,10 +321,10 @@ When helping developers implement Element Properties:
 
 4. **Platform routing**:
    - Web (JavaScript/HTML) → See SKILL-WEB.md
-   - iOS (Swift/SwiftUI) → See SKILL-MOBILE.md § iOS
-   - Android (Kotlin/Java) → See SKILL-MOBILE.md § Android
-   - Flutter (Dart) → See SKILL-MOBILE.md § Flutter
-   - React Native → See SKILL-MOBILE.md § React Native
+   - iOS (Swift/SwiftUI) → See SKILL-IOS.md
+   - Android (Kotlin/Java) → See SKILL-ANDROID.md
+   - Flutter (Dart) → See SKILL-FLUTTER.md
+   - React Native → See SKILL-REACT-NATIVE.md
 
 ---
 

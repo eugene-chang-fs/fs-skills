@@ -90,9 +90,9 @@ After using this core skill for discovery and analysis, read the appropriate pla
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  ✅ Stable Selectors (from fullstory-stable-selectors skill)                │
-│     • data-component="ProductCard" → [data-component="ProductCard"]         │
-│     • data-element="add-to-cart" → [data-element="add-to-cart"]            │
-│     • data-action="submit-order" → [data-action="submit-order"]            │
+│     • data-component="card" → [data-component="card"]                      │
+│     • data-id="add-to-cart" → [data-id="add-to-cart"]                     │
+│     • data-section="checkout" → [data-section="checkout"]                 │
 │     • Survives all CSS/build changes                                        │
 │                                                                             │
 │  ✅ Semantic Element Names (from fullstory-element-properties skill)        │
@@ -164,7 +164,7 @@ Before generating any test automation, discover what Fullstory decoration exists
 ```bash
 # Detect Web (React, Vue, Angular, etc.)
 ls -la src/**/*.tsx src/**/*.jsx src/**/*.vue 2>/dev/null
-grep -r "data-element=" --include="*.tsx" --include="*.jsx" --include="*.html"
+grep -r "data-id=" --include="*.tsx" --include="*.jsx" --include="*.html"
 
 # Detect React Native
 grep -r "testID=" --include="*.tsx" --include="*.jsx"
@@ -188,8 +188,9 @@ grep -r "Key\(" --include="*.dart"
 ```bash
 # Discover stable selectors (fullstory-stable-selectors)
 grep -r "data-component=" --include="*.tsx" --include="*.jsx" --include="*.html"
-grep -r "data-element=" --include="*.tsx" --include="*.jsx" --include="*.html"
-grep -r "data-action=" --include="*.tsx" --include="*.jsx" --include="*.html"
+grep -r "data-id=" --include="*.tsx" --include="*.jsx" --include="*.html"
+grep -r "data-section=" --include="*.tsx" --include="*.jsx" --include="*.html"
+grep -r "data-position=" --include="*.tsx" --include="*.jsx" --include="*.html"
 grep -r "data-state=" --include="*.tsx" --include="*.jsx" --include="*.html"
 
 # Discover element properties (fullstory-element-properties)
@@ -223,7 +224,7 @@ grep -r "setIdentity\|FS\('setIdentity" --include="*.ts" --include="*.tsx"
 │  └── RECOMMEND: Implement fullstory-stable-selectors first                 │
 │                                                                             │
 │  Level 1: BASIC (stable selectors only)                                    │
-│  └── data-element, data-component present                                  │
+│  └── data-id, data-component present                                       │
 │  └── Can target elements reliably                                          │
 │  └── Limited semantic context                                              │
 │                                                                             │
@@ -258,8 +259,9 @@ interface ComponentDecorationInventory {
   // From fullstory-stable-selectors
   stableSelectors: {
     dataComponent?: string;
-    dataElements: string[];
-    dataActions: string[];
+    dataIds: string[];
+    dataSections: string[];
+    dataPositions: string[];
     dataStates: string[];
   };
   
@@ -292,14 +294,15 @@ interface ComponentDecorationInventory {
 │  SELECTOR FALLBACK CHAIN (Best → Worst)                                      │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
-│  1. data-element="X"         ← Best: Stable, semantic                       │
+│  1. data-id="X"              ← Best: Stable, semantic                       │
 │  2. data-testid="X"          ← Good: Test-specific                          │
 │  3. data-component + context ← Good: Scoped                                 │
-│  4. data-action="X"          ← OK: Behavioral                               │
-│  5. aria-label="X"           ← OK: Accessibility-based                      │
-│  6. [role="X"]               ← Fallback: Semantic HTML                      │
-│  7. button, input[type]      ← Fallback: Element type                       │
-│  8. .class-name              ← Last resort: CSS class (warn user)           │
+│  4. data-section="X"         ← Good: Structural grouping                    │
+│  5. data-position="X"        ← Good: Positional context                     │
+│  6. aria-label="X"           ← OK: Accessibility-based                      │
+│  7. [role="X"]               ← Fallback: Semantic HTML                      │
+│  8. button, input[type]      ← Fallback: Element type                       │
+│  9. .class-name              ← Last resort: CSS class (warn user)           │
 │                                                                             │
 │  ALWAYS AVOID:                                                              │
 │  ✗ Dynamic classes (.Button_x7k2s)                                         │
@@ -319,7 +322,7 @@ Proceeding with accessibility-based and semantic HTML selectors as fallback.
 ```
 
 **Level 1 (Basic):**
-- Use `data-element` and `data-component` for targeting
+- Use `data-id` and `data-component` for targeting
 - Limited assertions (visibility, text content)
 - No rich property assertions
 
@@ -336,8 +339,8 @@ When gaps are found, recommend specific improvements:
 function generateRecommendations(inventory: ComponentDecorationInventory): string[] {
   const recs: string[] = [];
   
-  if (inventory.stableSelectors.dataElements.length === 0) {
-    recs.push('🔴 CRITICAL: Add data-element to interactive elements');
+  if (inventory.stableSelectors.dataIds.length === 0) {
+    recs.push('🔴 CRITICAL: Add data-id to interactive elements');
   }
   
   if (!inventory.stableSelectors.dataComponent) {
@@ -370,7 +373,7 @@ interface EcommerceProductProperties {
 }
 
 // Test patterns
-await page.locator('[data-component="ProductCard"][data-category="Electronics"]').click();
+await page.locator('[data-component="card"][data-category="Electronics"]').click();
 await expect(productCard).toHaveAttribute('data-in-stock', 'true');
 ```
 
@@ -385,7 +388,7 @@ interface SaaSUserProperties {
 
 // Test patterns
 await setupTestUser(page, { role: 'admin', plan: 'enterprise' });
-await expect(page.locator('[data-element="admin-panel"]')).toBeVisible();
+await expect(page.locator('[data-id="admin-panel"]')).toBeVisible();
 ```
 
 ### Financial Services
@@ -407,13 +410,14 @@ interface FinancialAccountProperties {
 
 Always use selectors in this order:
 
-1. `data-element` / `data-testid` — Most stable
-2. `data-component` + `data-element` — Scoped
-3. `data-action` — Behavioral
-4. Element properties: `[data-product-id="X"]` — Data-driven
-5. `aria-label` / accessibility
-6. Semantic HTML
-7. Text content — Last resort
+1. `data-id` / `data-testid` — Most stable
+2. `data-component` + `data-id` — Scoped
+3. `data-section` — Structural grouping
+4. `data-position` — Positional context
+5. Element properties: `[data-product-id="X"]` — Data-driven
+6. `aria-label` / accessibility
+7. Semantic HTML
+8. Text content — Last resort
 
 ### Core Skills → Test Capabilities
 
@@ -434,9 +438,10 @@ Always use selectors in this order:
 
 ### ✅ DO
 
-- Use `data-element` as primary selector
+- Use `data-id` as primary selector
 - Scope selectors with `data-component` when needed
-- Use `data-action` for behavioral targeting
+- Use `data-section` for structural grouping
+- Use `data-position` for positional context
 - Fall back to `aria-label` for accessibility-first selection
 - Track test inputs via `trackEvent` for debugging masked fields
 - Generate Page Objects from Fullstory decoration
