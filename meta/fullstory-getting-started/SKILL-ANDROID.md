@@ -26,7 +26,7 @@ Use this skill when the user wants to **add Fullstory to an Android project** an
    - Prefer project root where `settings.gradle` or `project/build.gradle` and `app/build.gradle` exist.
    - If unclear, ask: “Is your Android project open, and is this repo the app’s root (where `app/build.gradle` lives)?”
 
-3. **Look up the latest Gradle plugin version** before applying edits. Do **not** hardcode a version. Fetch the [Fullstory for Mobile Apps Release Notes](https://help.fullstory.com/hc/en-us/articles/4412766845591) and use the **most recent release** version number (e.g. `1.67.0`) for the Fullstory Android Gradle plugin classpath. Use that value wherever the edits below reference the plugin version.
+3. **Look up the latest Gradle plugin version** before applying edits. Do **not** hardcode a version. Fetch the [Fullstory for Mobile Apps Release Notes](https://ios-releases.fullstory.com/VERSION) and use the **most recent release** version number (e.g. `1.67.0`) for the Fullstory Android Gradle plugin classpath. Use that value wherever the edits below reference the plugin version.
 
 4. **Apply the edits below** in order. Replace `YOUR_ORG_ID` and (if user chose EU or Custom) the server URL with the user’s values; use the version from step 3 for the Gradle plugin classpath. If the project uses **Kotlin DSL** and has a `libs.versions.toml` (version catalog), do the libs.versions.toml path in **step 1** before editing app-level Gradle.
 
@@ -45,7 +45,7 @@ Use this skill when the user wants to **add Fullstory to an Android project** an
 **Path A — Project has `libs.versions.toml` (version catalog):**
 
 - **File:** `gradle/libs.versions.toml` (or root `libs.versions.toml`)
-- **Where:** Add to `[versions]` the latest Fullstory plugin version (from [Release Notes](https://help.fullstory.com/hc/en-us/articles/4412766845591)), e.g. `fullstory = "1.67.0"`. Add to `[plugins]`:
+- **Where:** Add to `[versions]` the latest Fullstory plugin version (from [Release Notes](https://ios-releases.fullstory.com/VERSION)), e.g. `fullstory = "1.67.0"`. Add to `[plugins]`:
 
 ```toml
 fullstory = { id = "com.fullstory", version.ref = "fullstory" }
@@ -90,7 +90,7 @@ maven { url "https://maven.fullstory.com" }
 
 **Insert — `buildscript.dependencies` (add one classpath):**
 
-Use the **latest version** from the [Fullstory for Mobile Apps Release Notes](https://help.fullstory.com/hc/en-us/articles/4412766845591) (e.g. `1.67.0`). Do not hardcode; look up at apply time.
+Use the **latest version** from the [Fullstory for Mobile Apps Release Notes](https://ios-releases.fullstory.com/VERSION) (e.g. `1.67.0`). Do not hardcode; look up at apply time.
 
 ```groovy
 classpath 'com.fullstory:gradle-plugin-local:<VERSION_FROM_RELEASE_NOTES>'
@@ -264,7 +264,7 @@ If the app uses **consent-gated capture** (e.g. `recordOnStart false` in the `fu
 
 ## Reference
 
-- **Latest plugin/SDK version:** [Fullstory for Mobile Apps Release Notes](https://help.fullstory.com/hc/en-us/articles/4412766845591) — use the most recent release version for the Gradle plugin classpath; do not hardcode.
+- **Latest plugin/SDK version:** [Fullstory for Mobile Apps Release Notes](https://ios-releases.fullstory.com/VERSION) — use the most recent release version for the Gradle plugin classpath; do not hardcode.
 - **Android Configuration (serverUrl, enabledVariants, logcatLevel):** [Configuration](https://developer.fullstory.com/mobile/android/configuration/) — `serverUrl` for US/EU/Custom; `enabledVariants` is a substring match to build flavor; `logcatLevel` controls which Logcat messages Fullstory ingests (default `"log"`).
 - **Official Android setup:** [Getting Started with Android Data Capture](https://help.fullstory.com/hc/en-us/articles/360040596093-Getting-Started-with-Android-Data-Capture)
 - **After setup:** Use `fullstory-privacy-controls/SKILL-MOBILE.md` and `mobile-instrumentation-orchestrator/SKILL.md` for implementation order and API usage.

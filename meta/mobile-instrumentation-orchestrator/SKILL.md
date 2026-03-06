@@ -147,21 +147,36 @@ Instrumentation must follow a specific sequence to ensure data integrity and use
 **Purpose**: Establish page/screen context for all interactions
 
 **Skills to Apply**:
-1. **Page Properties** — Set pageName and screen-level properties
-2. **Stable Selectors** — Ensure screen root has stable identifier
+1. **Pages API** — Create Page objects and manage their lifecycle
+2. **Page Properties** — Set pageName and screen-level properties
+3. **Stable Selectors** — Ensure screen root has stable identifier
+
+Unlike web applications where Pages are tied to URLs, mobile Pages are defined programmatically. The recipe:
+1. Create a page object
+2. Call `start` on that page object
+3. Update any properties for that page
+4. Call `end` on that page object (or it ends when the next page starts)
+
+There can only be **one active Page at any time** — Pages cannot overlap or be nested. Consider making **Dialogs, Overlays, and Alerts** into Pages too, especially if they take up the full screen.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │  STAGE 3: NAVIGATION CHECKLIST                                   │
 ├─────────────────────────────────────────────────────────────────┤
 │  On Screen Appear:                                               │
-│  □ Call setPage/page.start with screen name                     │
-│  □ Set relevant page properties (productId, searchTerm, etc.)   │
-│  □ Ensure screen root has stable identifier                     │
+│  □ Create page object: FS.page(withName: "ScreenName")          │
+│  □ Call page.start() to begin the page lifecycle                │
+│  □ Set page properties (productId, searchTerm, step, etc.)      │
+│  □ Ensure screen root has stable identifier (e.g., "checkout")  │
 │                                                                  │
 │  On Screen Disappear:                                            │
-│  □ End page lifecycle if using page.start/end pattern           │
-│  □ Events tracked after disappear should be on NEW page context │
+│  □ Call page.end() explicitly (best practice)                   │
+│  □ Events tracked after end should be on NEW page context       │
+│                                                                  │
+│  For Dialogs/Overlays/Alerts:                                    │
+│  □ Consider making full-screen overlays into Pages              │
+│  □ Helps provide context of where the user is                   │
+│  □ Enhances analytics and troubleshooting                       │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -176,9 +191,17 @@ Instrumentation must follow a specific sequence to ensure data integrity and use
 **Purpose**: Track business events and ensure element identification
 
 **Skills to Apply**:
-1. **Analytics Events** — Track discrete actions (purchases, signups, etc.)
-2. **Stable Selectors** — Annotate interactive elements for searchability
-3. **Logging** — Track errors that occur during actions
+1. **Analytics Events** — Track discrete actions (purchases, signups, etc.) with `trackEvent`
+2. **Stable Selectors** — Annotate interactive elements using the Data Attributes Guide convention
+3. **Data Attributes** — Use `FS.setAttribute` to set `data-component`, `data-id`, `data-section`, `data-position`, `data-state` on mobile views
+4. **Logging** — Track errors that occur during actions
+
+Critical business events that should be tracked as Events (not just via stable selectors):
+- Adding items to cart/bag
+- Purchases
+- Registrations
+- A/B test exposure
+- Feature usage
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -186,12 +209,16 @@ Instrumentation must follow a specific sequence to ensure data integrity and use
 ├─────────────────────────────────────────────────────────────────┤
 │  For Interactive Elements:                                       │
 │  □ Add stable identifiers (accessibilityIdentifier, testID, Key)│
-│  □ Use Component.element naming pattern                         │
+│  □ Use component-type.instance-id naming (e.g., "button.add-to-│
+│    cart") — see fullstory-stable-selectors/SKILL-MOBILE.md      │
+│  □ Use FS.setAttribute for analytics attributes (data-component,│
+│    data-id, data-section, data-position, data-state)            │
 │                                                                  │
 │  For Business Events:                                            │
 │  □ Call trackEvent with descriptive name                        │
-│  □ Include relevant properties (NOT PII)                        │
-│  □ Events inherit page context automatically                    │
+│  □ Include event-specific properties (quantity, SKU, method)    │
+│  □ Events inherit page context and user properties automatically│
+│  □ Do NOT include PII in event properties                       │
 │                                                                  │
 │  For Error Handling:                                             │
 │  □ Track errors with FS.log or custom error events              │
@@ -199,7 +226,7 @@ Instrumentation must follow a specific sequence to ensure data integrity and use
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Implementation**: 
+**Implementation**:
 - Events: `fullstory-analytics-events/SKILL-MOBILE.md`
 - Selectors: `fullstory-stable-selectors/SKILL-MOBILE.md`
 - Errors: `fullstory-logging/SKILL-MOBILE.md`

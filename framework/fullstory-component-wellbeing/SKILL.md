@@ -24,7 +24,7 @@ All frameworks render to DOM (or native views). Use `data-*` attributes as your 
 
 | Attribute | Purpose | Works In |
 |-----------|---------|----------|
-| `data-component` | Stable anchor for heatmaps and search | All frameworks |
+| `data-component` | Stable anchor for heatmaps and search (use lowercase/kebab-case component types, not PascalCase code names) | All frameworks |
 | `data-state` | Tracks `loading`, `error`, `ready`, `stale` | All frameworks |
 | `data-testid` | Alternative stable selector | All frameworks |
 
@@ -42,7 +42,7 @@ Instead of tracking every render (noise), track when renders exceed acceptable t
 │ ├─ <App>                                                      │
 │ │  └─ <ErrorBoundary> ──► Reports crash to FS                │
 │ │     └─ <Dashboard>                                          │
-│ │        └─ <Chart data-state="slow" data-component="Chart">  │
+│ │        └─ <Chart data-state="slow" data-component="chart">  │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -50,7 +50,7 @@ Instead of tracking every render (noise), track when renders exceed acceptable t
 
 | Attribute / Method | Target | Purpose |
 |-------------------|--------|---------|
-| `data-component` | Any Component | Creates a stable anchor for heatmaps and performance search |
+| `data-component` | Any Component | Creates a stable anchor for heatmaps and performance search (use lowercase/kebab-case types) |
 | `data-state` | Dynamic Containers | Tracks states like `loading`, `error`, `ready`, or `stale` |
 | `FS('setVars')` | Error Handlers | Passes component context to Fullstory for debugging |
 | `FS('event')` | Error Handlers | Logs framework errors for proactive alerting |
@@ -332,7 +332,7 @@ Works identically across all frameworks—just different template syntax:
 ```javascript
 // Using DOM manipulation
 const container = document.querySelector('#search-results');
-container.setAttribute('data-component', 'SearchResults');
+container.setAttribute('data-component', 'search-results');
 
 function updateState(isSearching, results) {
   const state = isSearching ? 'loading' : results.length === 0 ? 'empty' : 'ready';
@@ -345,7 +345,7 @@ function updateState(isSearching, results) {
 ```jsx
 const SearchResults = ({ results, isSearching }) => (
   <div 
-    data-component="SearchResults" 
+    data-component="search-results" 
     data-state={isSearching ? 'loading' : results.length === 0 ? 'empty' : 'ready'}
   >
     {/* content */}
@@ -358,7 +358,7 @@ const SearchResults = ({ results, isSearching }) => (
 ```vue
 <template>
   <div 
-    data-component="SearchResults" 
+    data-component="search-results" 
     :data-state="computedState"
   >
     <!-- content -->
@@ -376,7 +376,7 @@ const computedState = computed(() =>
 
 ```html
 <div 
-  data-component="SearchResults" 
+  data-component="search-results" 
   [attr.data-state]="isSearching ? 'loading' : results.length === 0 ? 'empty' : 'ready'"
 >
   <!-- content -->
@@ -387,7 +387,7 @@ const computedState = computed(() =>
 
 ```svelte
 <div 
-  data-component="SearchResults" 
+  data-component="search-results" 
   data-state={isSearching ? 'loading' : results.length === 0 ? 'empty' : 'ready'}
 >
   <!-- content -->
@@ -513,7 +513,7 @@ export class PerformanceTagDirective implements AfterViewInit, AfterViewChecked 
 
 ```jsx
 const Modal = ({ isOpen, children }) => isOpen ? ReactDOM.createPortal(
-  <div data-component="GlobalModal" data-state="visible">{children}</div>,
+  <div data-component="modal" data-state="visible">{children}</div>,
   document.body
 ) : null;
 ```
@@ -522,7 +522,7 @@ const Modal = ({ isOpen, children }) => isOpen ? ReactDOM.createPortal(
 
 ```vue
 <Teleport to="body" v-if="isOpen">
-  <div data-component="GlobalModal" data-state="visible">
+  <div data-component="modal" data-state="visible">
     <slot />
   </div>
 </Teleport>
@@ -535,7 +535,7 @@ const Modal = ({ isOpen, children }) => isOpen ? ReactDOM.createPortal(
 @Component({
   template: `
     <ng-template cdkPortal>
-      <div data-component="GlobalModal" data-state="visible">
+      <div data-component="modal" data-state="visible">
         <ng-content></ng-content>
       </div>
     </ng-template>
@@ -553,7 +553,7 @@ export class ModalComponent { }
 </script>
 
 {#if isOpen}
-  <div use:portal={'body'} data-component="GlobalModal" data-state="visible">
+  <div use:portal={'body'} data-component="modal" data-state="visible">
     <slot />
   </div>
 {/if}
@@ -563,7 +563,7 @@ export class ModalComponent { }
 
 ```jsx
 // React Native uses Modal component, not portals
-<Modal visible={isOpen} data-component="GlobalModal" data-state="visible">
+<Modal visible={isOpen} data-component="modal" data-state="visible">
   {children}
 </Modal>
 ```
@@ -578,7 +578,7 @@ Tracking when a component is waiting for data vs. a failure:
 
 ```javascript
 const container = document.querySelector('#user-profile');
-container.setAttribute('data-component', 'UserProfile');
+container.setAttribute('data-component', 'profile');
 
 async function loadProfile(userId) {
   container.setAttribute('data-state', 'loading');
@@ -598,7 +598,7 @@ async function loadProfile(userId) {
 ```jsx
 const Profile = ({ user, error }) => (
   <div 
-    data-component="UserProfile" 
+    data-component="profile" 
     data-state={error ? 'error' : user ? 'ready' : 'loading'}
   >
     {error ? <ErrorMessage message={error} /> : <UserDetail user={user} />}
@@ -611,7 +611,7 @@ const Profile = ({ user, error }) => (
 ```vue
 <template>
   <div 
-    data-component="UserProfile" 
+    data-component="profile" 
     :data-state="error ? 'error' : user ? 'ready' : 'loading'"
   >
     <ErrorMessage v-if="error" :message="error" />
@@ -624,7 +624,7 @@ const Profile = ({ user, error }) => (
 
 ```html
 <div 
-  data-component="UserProfile" 
+  data-component="profile" 
   [attr.data-state]="error ? 'error' : user ? 'ready' : 'loading'"
 >
   <app-error-message *ngIf="error" [message]="error"></app-error-message>
@@ -636,7 +636,7 @@ const Profile = ({ user, error }) => (
 
 ```svelte
 <div 
-  data-component="UserProfile" 
+  data-component="profile" 
   data-state={error ? 'error' : user ? 'ready' : 'loading'}
 >
   {#if error}
@@ -695,7 +695,7 @@ $: FS('setVars', { scope: 'page', vars: { ...$store } });
 // Svelte (scoped): <div class="svelte-xyz789">
 
 // GOOD: Use data-component for stable identification
-<div data-component="SearchResults">...</div>
+<div data-component="search-results">...</div>
 ```
 
 ### Example 3: Redundant Click Events (All Frameworks)

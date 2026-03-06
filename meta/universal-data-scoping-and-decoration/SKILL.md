@@ -56,9 +56,22 @@ This meta-skill provides the strategic framework for deciding **where** to captu
 
 ## I. Core Principles: Data Scope and Responsibility
 
+### Rule 0: Choose Your Decoration Approach
+
+Before diving into specific scopes, decide **how** you will decorate your application with semantic data attributes. There are two primary approaches (see `fullstory-stable-selectors/SKILL.md` for full details):
+
+| Approach | Description | Best For |
+|----------|-------------|----------|
+| **Framework** | Build data attributes (`data-component`, `data-id`, `data-section`, `data-position`, `data-state`) into shared, reusable components. Every instance gets decorated automatically. | Teams with design systems or component libraries |
+| **Individual Element** | Developers manually add data attributes to individual elements. | Any codebase, teams wanting immediate results |
+
+**Agent Directive**: Ask the user which approach they prefer before proceeding with element-level decoration.
+
+For mobile applications, the same data attributes can be set using `FS.setAttribute` calls (see `fullstory-stable-selectors/SKILL-MOBILE.md` and `mobile-instrumentation-orchestrator/SKILL.md`). Mobile apps should also implement the **Pages API** for screen-level context, **Events** for discrete actions, and **User/Page Properties** for contextual data — see Reference 3 in the mobile best practices guide.
+
 ### Rule 1: Capture Data at the Highest Relevant Scope
 
-**Why?** 
+**Why?**
 - Reduces duplication
 - Improves searchability
 - Makes data inheritance work correctly
@@ -89,8 +102,8 @@ FS('setProperties', { type: 'page', properties: { productId: 'SKU-123' }});
 // Page properties (single source of truth)
 FS('setProperties', { type: 'page', properties: { productId: 'SKU-123' }});
 
-// Element just has element-specific data
-<button data-fs-element="Add to Cart Button">Add to Cart</button>
+// Element just has element-specific data + stable selectors
+<button data-component="button" data-id="add-to-cart" data-fs-element="Add to Cart Button">Add to Cart</button>
 ```
 
 ### Rule 3: Let Inheritance Work
@@ -616,6 +629,20 @@ When helping developers with data scoping:
    - Sensitive page context → Consider masking
    - Sensitive elements → Use `fs-exclude`
    - Sensitive events → Never include PII in properties
+
+6. **Decoration approach** (ask the user!):
+   - **Framework approach**: Build data attributes into shared components — zero effort for consuming developers, scales automatically
+   - **Individual Element approach**: Add data attributes manually — works with any codebase, immediate results
+   - **Hybrid**: Framework for shared components + Individual for custom elements (most common)
+   - Use the Fullstory Data Attributes Guide convention: `data-component`, `data-id`, `data-section`, `data-position`, `data-state`
+   - See `fullstory-stable-selectors/SKILL.md` for full guidance
+
+7. **Mobile-specific considerations**:
+   - Implement the **Pages API** for screen-level context (equivalent to URL-based pages on web)
+   - Send **Events** at critical places (purchases, registrations, A/B tests)
+   - Set **User Properties** (loyalty tier, role) and **Page Properties** (brand, language)
+   - Use `FS.setAttribute` for data attributes on mobile elements
+   - See `mobile-instrumentation-orchestrator/SKILL.md` for sequencing
 
 ---
 

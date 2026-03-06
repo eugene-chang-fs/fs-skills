@@ -40,21 +40,21 @@ When following Fullstory mobile decoration patterns, map attributes to native ac
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  React Native                                                                │
-│  ├── data-element → testID="element-name"                                   │
+│  ├── data-id → testID="element-name"                                        │
 │  ├── data-component → testID="ComponentName"                                │
 │  └── data-fs-element → accessibilityLabel="Element Name"                    │
 │                                                                             │
 │  Android (Native)                                                            │
-│  ├── data-element → android:contentDescription="element-name"               │
-│  ├── data-element → resource-id (via view tag)                              │
+│  ├── data-id → android:contentDescription="element-name"                    │
+│  ├── data-id → resource-id (via view tag)                                   │
 │  └── data-fs-element → contentDescription="Element Name"                    │
 │                                                                             │
 │  iOS (Native)                                                                │
-│  ├── data-element → accessibilityIdentifier="element-name"                  │
+│  ├── data-id → accessibilityIdentifier="element-name"                       │
 │  └── data-fs-element → accessibilityLabel="Element Name"                    │
 │                                                                             │
 │  Flutter                                                                     │
-│  ├── data-element → Key('element-name')                                     │
+│  ├── data-id → Key('element-name')                                          │
 │  └── data-fs-element → Semantics(label: "Element Name")                     │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -84,32 +84,31 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   return (
     <View
       // Fullstory decoration
-      data-component="ProductCard"
+      data-component="card"
       data-fs-element="Product Card"
       data-product-id={product.id}
       // Test automation ID
-      testID="product-card"
+      testID="card"
       accessibilityLabel={`Product: ${product.name}`}
     >
       <Text
-        data-element="product-name"
-        testID="product-name"
+        data-id="product-name"
+        testID="card.product-name"
       >
         {product.name}
       </Text>
-      
+
       <Text
-        data-element="product-price"
-        testID="product-price"
+        data-id="product-price"
+        testID="card.product-price"
         data-price={product.price}
       >
         ${product.price}
       </Text>
-      
+
       <TouchableOpacity
-        data-element="add-to-cart"
-        data-action="add-to-cart"
-        testID="add-to-cart-button"
+        data-id="add-to-cart"
+        testID="card.add-to-cart"
         accessibilityLabel="Add to cart"
         accessibilityRole="button"
         onPress={onAddToCart}
@@ -137,15 +136,15 @@ describe('Checkout Flow', () => {
   });
 
   it('should add product to cart', async () => {
-    // Navigate to product using testID (aligned with data-element)
+    // Navigate to product using testID (aligned with data-id)
     await element(by.id('product-card')).tap();
-    
+
     // Verify product details
     await expect(element(by.id('product-name'))).toBeVisible();
     await expect(element(by.id('product-price'))).toHaveText('$99.99');
-    
-    // Add to cart using data-action aligned selector
-    await element(by.id('add-to-cart-button')).tap();
+
+    // Add to cart using data-id aligned selector
+    await element(by.id('card.add-to-cart')).tap();
     
     // Verify cart updated
     await expect(element(by.id('cart-badge'))).toHaveText('1');
@@ -189,7 +188,7 @@ import { by } from 'detox';
 
 /**
  * Fullstory-aligned selectors for Detox
- * Maps data-element naming to testID
+ * Maps data-id naming to testID
  */
 export const Selectors = {
   // By element name (testID)
@@ -224,29 +223,29 @@ await element(Selectors.button('submit-order')).tap();
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:contentDescription="Product Card"
-    android:tag="data-component:ProductCard">
+    android:tag="data-component:card">
 
     <TextView
         android:id="@+id/product_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:contentDescription="product-name"
-        android:tag="data-element:product-name" />
+        android:contentDescription="card.product-name"
+        android:tag="data-id:product-name" />
 
     <TextView
         android:id="@+id/product_price"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:contentDescription="product-price"
-        android:tag="data-element:product-price" />
+        android:contentDescription="card.product-price"
+        android:tag="data-id:product-price" />
 
     <Button
         android:id="@+id/add_to_cart_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Add to Cart"
-        android:contentDescription="add-to-cart"
-        android:tag="data-element:add-to-cart;data-action:add-to-cart" />
+        android:contentDescription="card.add-to-cart"
+        android:tag="data-id:add-to-cart" />
 
 </LinearLayout>
 ```
@@ -257,31 +256,27 @@ await element(Selectors.button('submit-order')).tap();
 // Kotlin view decoration extension
 fun View.setFullstoryDecoration(
     component: String? = null,
-    element: String? = null,
-    action: String? = null,
+    id: String? = null,
     fsElement: String? = null
 ) {
     val tags = mutableListOf<String>()
     component?.let { tags.add("data-component:$it") }
-    element?.let { tags.add("data-element:$it") }
-    action?.let { tags.add("data-action:$it") }
-    
+    id?.let { tags.add("data-id:$it") }
+
     tag = tags.joinToString(";")
-    
+
     // Set contentDescription for Espresso accessibility
-    contentDescription = element ?: fsElement ?: component
-    
+    contentDescription = id ?: fsElement ?: component
+
     // Apply Fullstory attributes
-    element?.let { FS.setAttribute(this, "data-element", it) }
+    id?.let { FS.setAttribute(this, "data-id", it) }
     component?.let { FS.setAttribute(this, "data-component", it) }
-    action?.let { FS.setAttribute(this, "data-action", it) }
     fsElement?.let { FS.setAttribute(this, "data-fs-element", it) }
 }
 
 // Usage
 binding.addToCartButton.setFullstoryDecoration(
-    element = "add-to-cart",
-    action = "add-to-cart",
+    id = "add-to-cart",
     fsElement = "Add to Cart Button"
 )
 ```
@@ -303,7 +298,7 @@ class CheckoutTest {
 
     @Test
     fun testAddToCart() {
-        // Navigate to product using contentDescription (aligned with data-element)
+        // Navigate to product using contentDescription (aligned with data-id)
         onView(withContentDescription("product-card"))
             .perform(click())
         
@@ -402,27 +397,23 @@ TestInputTracker.trackInput("card-number", "4111111111111111", "testCompleteChec
 extension UIView {
     func setFullstoryDecoration(
         component: String? = nil,
-        element: String? = nil,
-        action: String? = nil,
+        id: String? = nil,
         fsElement: String? = nil
     ) {
         // Set accessibilityIdentifier for XCUITest
-        accessibilityIdentifier = element ?? component
-        
+        accessibilityIdentifier = id ?? component
+
         // Set accessibilityLabel for VoiceOver and alternative lookup
         if let fsEl = fsElement {
             accessibilityLabel = fsEl
         }
-        
+
         // Apply Fullstory attributes
-        if let el = element {
-            FS.setAttribute(self, attributeName: "data-element", attributeValue: el)
+        if let id = id {
+            FS.setAttribute(self, attributeName: "data-id", attributeValue: id)
         }
         if let comp = component {
             FS.setAttribute(self, attributeName: "data-component", attributeValue: comp)
-        }
-        if let act = action {
-            FS.setAttribute(self, attributeName: "data-action", attributeValue: act)
         }
         if let fsEl = fsElement {
             FS.setAttribute(self, attributeName: "data-fs-element", attributeValue: fsEl)
@@ -432,8 +423,7 @@ extension UIView {
 
 // Usage in ViewDidLoad
 addToCartButton.setFullstoryDecoration(
-    element: "add-to-cart",
-    action: "add-to-cart",
+    id: "add-to-cart",
     fsElement: "Add to Cart Button"
 )
 ```
@@ -455,7 +445,7 @@ class CheckoutTests: XCTestCase {
     }
     
     func testAddToCart() throws {
-        // Navigate to product using accessibilityIdentifier (aligned with data-element)
+        // Navigate to product using accessibilityIdentifier (aligned with data-id)
         app.otherElements["product-card"].tap()
         
         // Verify product details
@@ -614,7 +604,7 @@ void main() {
       app.main();
       await tester.pumpAndSettle();
       
-      // Navigate to product using Key (aligned with data-element)
+      // Navigate to product using Key (aligned with data-id)
       await tester.tap(find.byKey(const Key('product-card')));
       await tester.pumpAndSettle();
       
@@ -712,7 +702,7 @@ class FullstorySelectors {
     this.platform = platform; // 'ios' | 'android' | 'web'
   }
   
-  // Get element by Fullstory element name
+  // Get element by Fullstory data-id name
   async element(name) {
     switch (this.platform) {
       case 'ios':
@@ -720,7 +710,7 @@ class FullstorySelectors {
       case 'android':
         return this.driver.$(`~${name}`); // contentDescription
       case 'web':
-        return this.driver.$(`[data-element="${name}"]`);
+        return this.driver.$(`[data-id="${name}"]`);
     }
   }
   
@@ -778,7 +768,7 @@ appId: com.example.myapp
 # Add product to cart flow
 - launchApp
 
-# Navigate to product (using testID aligned with data-element)
+# Navigate to product (using testID aligned with data-id)
 - tapOn:
     id: "product-card"
 
@@ -792,7 +782,7 @@ appId: com.example.myapp
 
 # Add to cart
 - tapOn:
-    id: "add-to-cart"
+    id: "card.add-to-cart"
 
 # Verify cart badge
 - assertVisible:
@@ -876,7 +866,7 @@ appId: com.example.myapp
 ### ✅ DO
 
 - Use consistent `testID` / `accessibilityIdentifier` / `Key` naming
-- Align mobile IDs with web `data-element` names for cross-platform consistency
+- Align mobile IDs with web `data-id` names for cross-platform consistency
 - Set `accessibilityLabel` for human-readable test assertions
 - Use platform-specific helpers to abstract selector differences
 

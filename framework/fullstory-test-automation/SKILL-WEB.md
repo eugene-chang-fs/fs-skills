@@ -34,10 +34,11 @@ This skill covers web test automation frameworks:
 
 | Fullstory Attribute | Cypress | Playwright | Selenium |
 |---------------------|---------|------------|----------|
-| `data-element` | `cy.get('[data-element="X"]')` | `page.locator('[data-element="X"]')` | `By.cssSelector('[data-element="X"]')` |
+| `data-id` | `cy.get('[data-id="X"]')` | `page.locator('[data-id="X"]')` | `By.cssSelector('[data-id="X"]')` |
 | `data-component` | `cy.get('[data-component="X"]')` | `page.locator('[data-component="X"]')` | `By.cssSelector('[data-component="X"]')` |
 | `data-testid` | `cy.get('[data-testid="X"]')` | `page.getByTestId('X')` | `By.cssSelector('[data-testid="X"]')` |
-| `data-action` | `cy.get('[data-action="X"]')` | `page.locator('[data-action="X"]')` | `By.cssSelector('[data-action="X"]')` |
+| `data-section` | `cy.get('[data-section="X"]')` | `page.locator('[data-section="X"]')` | `By.cssSelector('[data-section="X"]')` |
+| `data-position` | `cy.get('[data-position="X"]')` | `page.locator('[data-position="X"]')` | `By.cssSelector('[data-position="X"]')` |
 | `data-state` | `cy.get('[data-state="X"]')` | `page.locator('[data-state="X"]')` | `By.cssSelector('[data-state="X"]')` |
 
 ### Element Properties
@@ -76,10 +77,10 @@ module.exports = {
 // cypress/support/e2e.js
 Cypress.SelectorPlayground.defaults({
   selectorPriority: [
-    'data-element',
-    'data-component', 
+    'data-id',
+    'data-component',
     'data-testid',
-    'data-action',
+    'data-section',
     'aria-label',
     'id',
     'class',
@@ -97,37 +98,37 @@ Cypress.SelectorPlayground.defaults({
  * Fullstory-aligned selector helpers for Cypress
  */
 export const Selectors = {
-  // Select by element role
-  element: (name) => cy.get(`[data-element="${name}"]`),
-  
+  // Select by element id
+  element: (name) => cy.get(`[data-id="${name}"]`),
+
   // Select by component
   component: (name) => cy.get(`[data-component="${name}"]`),
-  
+
   // Select element within component
-  componentElement: (component, element) => 
-    cy.get(`[data-component="${component}"] [data-element="${element}"]`),
-  
-  // Select by action
-  action: (name) => cy.get(`[data-action="${name}"]`),
-  
+  componentElement: (component, element) =>
+    cy.get(`[data-component="${component}"] [data-id="${element}"]`),
+
+  // Select by section
+  section: (name) => cy.get(`[data-section="${name}"]`),
+
   // Select by testid (Playwright compatibility)
   testId: (id) => cy.get(`[data-testid="${id}"]`),
-  
+
   // Select by Fullstory element name
   fsElement: (name) => cy.get(`[data-fs-element="${name}"]`),
-  
+
   // Select by state
-  elementWithState: (element, state) => 
-    cy.get(`[data-element="${element}"][data-state="${state}"]`),
-    
+  elementWithState: (element, state) =>
+    cy.get(`[data-id="${element}"][data-state="${state}"]`),
+
   // Select by property value
   withProperty: (prop, value) => cy.get(`[data-${prop}="${value}"]`),
 };
 
 // Usage
 Selectors.element('add-to-cart').click();
-Selectors.componentElement('ProductCard', 'price').should('contain', '$99.99');
-Selectors.action('submit-order').should('be.visible');
+Selectors.componentElement('card', 'price').should('contain', '$99.99');
+Selectors.section('search-results').should('be.visible');
 Selectors.withProperty('product-id', 'SKU-123').click();
 ```
 
@@ -145,34 +146,32 @@ class CheckoutPage {
   
   // Component selectors (from data-component)
   static components = {
-    form: '[data-component="CheckoutForm"]',
-    summary: '[data-component="OrderSummary"]',
-    payment: '[data-component="PaymentSection"]',
+    form: '[data-component="form"]',
+    summary: '[data-component="order-summary"]',
+    payment: '[data-component="payment-section"]',
   };
-  
-  // Element selectors (from data-element)
+
+  // Element selectors (from data-id)
   static elements = {
     // Shipping section
-    shippingFirstName: '[data-element="shipping-first-name"]',
-    shippingLastName: '[data-element="shipping-last-name"]',
-    shippingAddress: '[data-element="shipping-address"]',
-    shippingCity: '[data-element="shipping-city"]',
-    shippingZip: '[data-element="shipping-zip"]',
-    
+    shippingFirstName: '[data-id="shipping-first-name"]',
+    shippingLastName: '[data-id="shipping-last-name"]',
+    shippingAddress: '[data-id="shipping-address"]',
+    shippingCity: '[data-id="shipping-city"]',
+    shippingZip: '[data-id="shipping-zip"]',
+
     // Payment section (may be excluded/masked)
-    cardNumber: '[data-element="card-number"]',
-    cardExpiry: '[data-element="card-expiry"]',
-    cardCvv: '[data-element="card-cvv"]',
-    
+    cardNumber: '[data-id="card-number"]',
+    cardExpiry: '[data-id="card-expiry"]',
+    cardCvv: '[data-id="card-cvv"]',
+
     // Summary
-    orderTotal: '[data-element="order-total"]',
-    itemCount: '[data-element="item-count"]',
-  };
-  
-  // Action selectors (from data-action)
-  static actions = {
-    submitOrder: '[data-action="submit-order"]',
-    applyCoupon: '[data-action="apply-coupon"]',
+    orderTotal: '[data-id="order-total"]',
+    itemCount: '[data-id="item-count"]',
+
+    // Submit / Apply
+    submitOrder: '[data-id="submit-order"]',
+    applyCoupon: '[data-id="apply-coupon"]',
   };
   
   // Page methods
@@ -199,7 +198,7 @@ class CheckoutPage {
   }
   
   submitOrder() {
-    cy.get(CheckoutPage.actions.submitOrder).click();
+    cy.get(CheckoutPage.elements.submitOrder).click();
     return this;
   }
   
@@ -248,7 +247,7 @@ describe('Checkout Flow', () => {
 // Track test input for masked fields
 Cypress.Commands.add('typeTracked', { prevSubject: 'element' }, (subject, text, options = {}) => {
   const element = subject[0];
-  const fieldName = element.getAttribute('data-element') || 
+  const fieldName = element.getAttribute('data-id') ||
                     element.getAttribute('data-testid') ||
                     element.name;
   const component = element.closest('[data-component]')?.getAttribute('data-component');
@@ -293,7 +292,7 @@ beforeEach(() => {
   cy.setupTestSession();
 });
 
-cy.get('[data-element="card-number"]').typeTracked('4111111111111111');
+cy.get('[data-id="card-number"]').typeTracked('4111111111111111');
 ```
 
 ### Event Verification (Cypress)
@@ -335,7 +334,7 @@ describe('Event Tracking', () => {
   });
   
   it('should track Product Added event', () => {
-    cy.get('[data-action="add-to-cart"]').click();
+    cy.get('[data-id="add-to-cart"]').click();
     cy.assertFullstoryEvent('Product Added', { product_id: 'SKU-123' });
   });
 });
@@ -353,8 +352,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   use: {
-    // Use data-element as primary test ID attribute
-    testIdAttribute: 'data-element',
+    // Use data-id as primary test ID attribute
+    testIdAttribute: 'data-id',
   },
 });
 ```
@@ -384,22 +383,22 @@ export class Selectors {
   
   // Select element within component
   componentElement(component: string, element: string): Locator {
-    return this.page.locator(`[data-component="${component}"] [data-element="${element}"]`);
+    return this.page.locator(`[data-component="${component}"] [data-id="${element}"]`);
   }
-  
-  // Select by action
-  action(name: string): Locator {
-    return this.page.locator(`[data-action="${name}"]`);
+
+  // Select by section
+  section(name: string): Locator {
+    return this.page.locator(`[data-section="${name}"]`);
   }
-  
+
   // Select by Fullstory element name
   fsElement(name: string): Locator {
     return this.page.locator(`[data-fs-element="${name}"]`);
   }
-  
+
   // Select by state
   elementWithState(element: string, state: string): Locator {
-    return this.page.locator(`[data-element="${element}"][data-state="${state}"]`);
+    return this.page.locator(`[data-id="${element}"][data-state="${state}"]`);
   }
   
   // Select by property value
@@ -424,7 +423,7 @@ export class Selectors {
 // Usage
 const sel = new Selectors(page);
 await sel.element('add-to-cart').click();
-await sel.componentElement('ProductCard', 'price').toContainText('$99.99');
+await sel.componentElement('card', 'price').toContainText('$99.99');
 await sel.withProperty('product-id', 'SKU-123').click();
 ```
 
@@ -445,50 +444,50 @@ export class CheckoutPage {
   readonly checkoutForm: Locator;
   readonly orderSummary: Locator;
   readonly paymentSection: Locator;
-  
+
   // Elements - Shipping
   readonly shippingFirstName: Locator;
   readonly shippingLastName: Locator;
   readonly shippingAddress: Locator;
   readonly shippingCity: Locator;
   readonly shippingZip: Locator;
-  
+
   // Elements - Payment
   readonly cardNumber: Locator;
   readonly cardExpiry: Locator;
   readonly cardCvv: Locator;
-  
-  // Actions
+
+  // Elements - Actions
   readonly submitOrderButton: Locator;
   readonly applyCouponButton: Locator;
-  
+
   // Summary
   readonly orderTotal: Locator;
-  
+
   constructor(page: Page) {
     this.page = page;
-    
+
     // Components
-    this.checkoutForm = page.locator('[data-component="CheckoutForm"]');
-    this.orderSummary = page.locator('[data-component="OrderSummary"]');
-    this.paymentSection = page.locator('[data-component="PaymentSection"]');
-    
+    this.checkoutForm = page.locator('[data-component="form"]');
+    this.orderSummary = page.locator('[data-component="order-summary"]');
+    this.paymentSection = page.locator('[data-component="payment-section"]');
+
     // Shipping elements
     this.shippingFirstName = page.getByTestId('shipping-first-name');
     this.shippingLastName = page.getByTestId('shipping-last-name');
     this.shippingAddress = page.getByTestId('shipping-address');
     this.shippingCity = page.getByTestId('shipping-city');
     this.shippingZip = page.getByTestId('shipping-zip');
-    
+
     // Payment elements
     this.cardNumber = page.getByTestId('card-number');
     this.cardExpiry = page.getByTestId('card-expiry');
     this.cardCvv = page.getByTestId('card-cvv');
-    
+
     // Action elements
-    this.submitOrderButton = page.locator('[data-action="submit-order"]');
-    this.applyCouponButton = page.locator('[data-action="apply-coupon"]');
-    
+    this.submitOrderButton = page.locator('[data-id="submit-order"]');
+    this.applyCouponButton = page.locator('[data-id="apply-coupon"]');
+
     // Summary elements
     this.orderTotal = page.getByTestId('order-total');
   }
@@ -605,7 +604,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 // For masked fields
-await page.locator('[data-element="card-number"]').fill('4111111111111111');
+await page.locator('[data-id="card-number"]').fill('4111111111111111');
 await trackTestInput(page, 'card-number', '4111111111111111');
 ```
 
@@ -665,7 +664,7 @@ test('should track checkout completion', async ({ page }) => {
 // Rich assertions using element properties
 
 test('verify product properties', async ({ page }) => {
-  const productCard = page.locator('[data-component="ProductCard"]').first();
+  const productCard = page.locator('[data-component="card"]').first();
   
   // Assert element properties
   await expect(productCard).toHaveAttribute('data-product-id', /^SKU-/);
@@ -683,8 +682,8 @@ test('verify product properties', async ({ page }) => {
 // Data-driven targeting
 test('add in-stock product to cart', async ({ page }) => {
   // Find first in-stock product
-  const inStockProduct = page.locator('[data-component="ProductCard"][data-in-stock="true"]').first();
-  await inStockProduct.locator('[data-action="add-to-cart"]').click();
+  const inStockProduct = page.locator('[data-component="card"][data-in-stock="true"]').first();
+  await inStockProduct.locator('[data-id="add-to-cart"]').click();
 });
 ```
 
@@ -712,59 +711,59 @@ public class FullstorySelectors {
         this.driver = driver;
     }
     
-    // Select by element role
+    // Select by element id
     public WebElement element(String name) {
         return driver.findElement(By.cssSelector(
-            String.format("[data-element=\"%s\"]", name)
+            String.format("[data-id=\"%s\"]", name)
         ));
     }
-    
+
     // Select by component
     public WebElement component(String name) {
         return driver.findElement(By.cssSelector(
             String.format("[data-component=\"%s\"]", name)
         ));
     }
-    
+
     // Select element within component
     public WebElement componentElement(String component, String element) {
         return driver.findElement(By.cssSelector(
-            String.format("[data-component=\"%s\"] [data-element=\"%s\"]", component, element)
+            String.format("[data-component=\"%s\"] [data-id=\"%s\"]", component, element)
         ));
     }
-    
-    // Select by action
-    public WebElement action(String name) {
+
+    // Select by section
+    public WebElement section(String name) {
         return driver.findElement(By.cssSelector(
-            String.format("[data-action=\"%s\"]", name)
+            String.format("[data-section=\"%s\"]", name)
         ));
     }
-    
+
     // Select by property value
     public WebElement withProperty(String prop, String value) {
         return driver.findElement(By.cssSelector(
             String.format("[data-%s=\"%s\"]", prop, value)
         ));
     }
-    
+
     // By selectors for explicit waits
     public static By byElement(String name) {
-        return By.cssSelector(String.format("[data-element=\"%s\"]", name));
+        return By.cssSelector(String.format("[data-id=\"%s\"]", name));
     }
-    
+
     public static By byComponent(String name) {
         return By.cssSelector(String.format("[data-component=\"%s\"]", name));
     }
-    
-    public static By byAction(String name) {
-        return By.cssSelector(String.format("[data-action=\"%s\"]", name));
+
+    public static By bySection(String name) {
+        return By.cssSelector(String.format("[data-section=\"%s\"]", name));
     }
 }
 
 // Usage
 FullstorySelectors sel = new FullstorySelectors(driver);
 sel.element("add-to-cart").click();
-sel.componentElement("ProductCard", "price").getText();
+sel.componentElement("card", "price").getText();
 sel.withProperty("product-id", "SKU-123").click();
 ```
 
@@ -778,7 +777,7 @@ sel.withProperty("product-id", "SKU-123").click();
 // wdio/support/commands.js
 
 browser.addCommand('$element', function(name) {
-  return this.$(`[data-element="${name}"]`);
+  return this.$(`[data-id="${name}"]`);
 });
 
 browser.addCommand('$component', function(name) {
@@ -786,11 +785,11 @@ browser.addCommand('$component', function(name) {
 });
 
 browser.addCommand('$componentElement', function(component, element) {
-  return this.$(`[data-component="${component}"] [data-element="${element}"]`);
+  return this.$(`[data-component="${component}"] [data-id="${element}"]`);
 });
 
-browser.addCommand('$action', function(name) {
-  return this.$(`[data-action="${name}"]`);
+browser.addCommand('$section', function(name) {
+  return this.$(`[data-section="${name}"]`);
 });
 
 browser.addCommand('$withProperty', function(prop, value) {
@@ -799,7 +798,7 @@ browser.addCommand('$withProperty', function(prop, value) {
 
 // Usage
 await browser.$element('add-to-cart').click();
-await browser.$componentElement('ProductCard', 'price').getText();
+await browser.$componentElement('card', 'price').getText();
 await browser.$withProperty('product-id', 'SKU-123').click();
 ```
 
@@ -828,26 +827,26 @@ function generatePageObject(htmlContent, options = {}) {
     selector: `[data-component="${el.getAttribute('data-component')}"]`,
   }));
   
-  const elements = [...document.querySelectorAll('[data-element]')].map(el => ({
-    name: el.getAttribute('data-element'),
-    selector: `[data-element="${el.getAttribute('data-element')}"]`,
+  const elements = [...document.querySelectorAll('[data-id]')].map(el => ({
+    name: el.getAttribute('data-id'),
+    selector: `[data-id="${el.getAttribute('data-id')}"]`,
     isInput: ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName),
   }));
-  
-  const actions = [...document.querySelectorAll('[data-action]')].map(el => ({
-    name: el.getAttribute('data-action'),
-    selector: `[data-action="${el.getAttribute('data-action')}"]`,
+
+  const sections = [...document.querySelectorAll('[data-section]')].map(el => ({
+    name: el.getAttribute('data-section'),
+    selector: `[data-section="${el.getAttribute('data-section')}"]`,
   }));
-  
+
   // Generate code
   if (framework === 'playwright') {
-    return generatePlaywrightClass({ components, elements, actions, className });
+    return generatePlaywrightClass({ components, elements, sections, className });
   } else if (framework === 'cypress') {
-    return generateCypressClass({ components, elements, actions, className });
+    return generateCypressClass({ components, elements, sections, className });
   }
 }
 
-function generatePlaywrightClass({ components, elements, actions, className }) {
+function generatePlaywrightClass({ components, elements, sections, className }) {
   const camelCase = (s) => s.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
   
   return `
@@ -875,10 +874,10 @@ ${elements.filter(e => e.isInput).map(e => `
     await this.${camelCase(e.name)}.fill(value);
   }`).join('\n')}
   
-  // Generated action methods
-${actions.map(a => `
-  async ${camelCase(a.name)}() {
-    await this.page.locator('${a.selector}').click();
+  // Generated section accessors
+${sections.map(s => `
+  get${camelCase(s.name).charAt(0).toUpperCase() + camelCase(s.name).slice(1)}Section() {
+    return this.page.locator('${s.selector}');
   }`).join('\n')}
 }
 `;
@@ -910,20 +909,20 @@ test.describe('E-Commerce Checkout', () => {
     await page.goto('/products');
     
     // Select in-stock product using property
-    const product = page.locator('[data-component="ProductCard"][data-in-stock="true"]').first();
+    const product = page.locator('[data-component="card"][data-in-stock="true"]').first();
     await product.click();
     
     // Verify product detail page
-    await expect(page.locator('[data-component="ProductDetail"]')).toBeVisible();
+    await expect(page.locator('[data-component="product-detail"]')).toBeVisible();
     
     // Add to cart
-    await page.locator('[data-action="add-to-cart"]').click();
+    await page.locator('[data-id="add-to-cart"]').click();
     
     // Verify event tracked
     await assertFullstoryEvent(page, 'Product Added');
     
     // Go to checkout
-    await page.locator('[data-action="checkout"]').click();
+    await page.locator('[data-id="checkout"]').click();
     
     const checkout = new CheckoutPage(page);
     await expect(checkout.checkoutForm).toBeVisible();
@@ -950,7 +949,7 @@ test.describe('E-Commerce Checkout', () => {
     
     // Verify completion
     await assertFullstoryEvent(page, 'Order Completed');
-    await expect(page.locator('[data-component="OrderConfirmation"]')).toBeVisible();
+    await expect(page.locator('[data-component="order-confirmation"]')).toBeVisible();
   });
 });
 ```

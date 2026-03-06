@@ -33,13 +33,19 @@ The new `mobile-instrumentation-orchestrator` skill provides sequencing logic fo
 - **Privacy → Identity → Navigation → Interaction → Diagnostics**
 - Routes to appropriate `SKILL-MOBILE.md` files for each platform
 
-### Stable Selectors — Now Cross-Platform
-The stable selectors skill now covers **both web and mobile**:
-- **Web**: `data-component`, `data-element`, `data-action` attributes
-- **iOS**: `accessibilityIdentifier`
-- **Android**: `testTag`, `contentDescription`
-- **React Native**: `testID`
-- **Flutter**: `Key`, `Semantics`
+### Stable Selectors — Data Attributes Guide Convention
+The stable selectors skill follows the Fullstory Data Attributes Guide convention with five core attributes:
+- **Web**: `data-component`, `data-id`, `data-section`, `data-position`, `data-state`
+- **iOS**: `accessibilityIdentifier` (dot notation: `"button.add-to-cart"`)
+- **Android**: `testTag`, `contentDescription` (dot notation)
+- **React Native**: `testID` (dot notation)
+- **Flutter**: `Key`, `Semantics` (dot notation)
+- **Mobile (all platforms)**: `FS.setAttribute` for setting data attributes programmatically
+
+**Two Approaches** — agents ask users which they prefer:
+- **Framework Approach**: Build data attributes into shared components (design system auto-decoration). Benefits: zero effort for consuming devs, consistent naming, scales automatically, resilient to refactors.
+- **Individual Element Decoration**: Add attributes manually per element. Benefits: works with any codebase immediately, full control, test automation friendly with PascalCase names.
+- Most teams use a **Hybrid**: Framework for shared components + Individual for custom elements.
 
 ### Privacy & Cookie Documentation
 - **Private by Default Mode**: Complete documentation for Fullstory's privacy-first capture mode
@@ -324,8 +330,8 @@ The stable selectors skill prepares your application for AI-driven automation:
 │  → Identifiers change every build/launch, AI navigation breaks  │
 ├─────────────────────────────────────────────────────────────────┤
 │  With Stable Selectors (Resilient)                               │
-│  Web: <button data-component="Checkout" data-element="pay">     │
-│  iOS: accessibilityIdentifier = "Checkout.pay"                  │
+│  Web: <button data-component="button" data-id="pay">            │
+│  iOS: accessibilityIdentifier = "button.pay"                    │
 │  → Semantic, stable, machine-readable forever                   │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -334,14 +340,14 @@ The stable selectors skill prepares your application for AI-driven automation:
 
 | Platform | Stable Identifier Mechanism |
 |----------|----------------------------|
-| React / Next.js / Vue / Angular | `data-component`, `data-element` attributes |
-| Svelte / Solid / Astro | `data-component`, `data-element` attributes |
-| iOS (Swift / SwiftUI) | `accessibilityIdentifier` |
-| Android (Kotlin / Compose) | `contentDescription`, `testTag` |
-| React Native | `testID` |
-| Flutter | `Key`, `Semantics` |
+| React / Next.js / Vue / Angular | `data-component`, `data-id`, `data-section`, `data-position`, `data-state` |
+| Svelte / Solid / Astro | `data-component`, `data-id`, `data-section`, `data-position`, `data-state` |
+| iOS (Swift / SwiftUI) | `accessibilityIdentifier` + `FS.setAttribute` |
+| Android (Kotlin / Compose) | `contentDescription`, `testTag` + `FS.setAttribute` |
+| React Native | `testID` + `FS.setAttribute` |
+| Flutter | `Key`, `Semantics` + `FS.setAttribute` |
 
-No external plugins required—use native platform mechanisms with consistent naming conventions.
+No external plugins required — use native platform mechanisms with the Fullstory Data Attributes Guide naming conventions.
 
 ---
 
@@ -641,6 +647,12 @@ Modern CSS build tools (Tailwind, PostCSS purge, CSS Modules) may remove "unused
 - **Client-side hashing** is NOT a security control - it's a privacy measure only
 - CSS classes can be inspected by users
 - Always use server-side processing for true security requirements
+
+---
+
+## 📜 License
+
+Internal use only - Fullstory Solutions Engineering
 
 ---
 
