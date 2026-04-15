@@ -499,15 +499,34 @@ A `data-component` should generally be paired with a `data-id` that represents t
 
 ## Integration with Accessibility
 
-Stable selectors complement accessibility attributes:
+Stable selectors complement accessibility attributes. Together they serve Fullstory analytics, screen readers, test automation, and Computer Use Agents (CUAs) from a single decoration pass.
 
-| Attribute Type | Purpose | Audience |
-|----------------|---------|----------|
-| **Stable identifiers** | Programmatic targeting | Fullstory, Tests, AI Agents |
-| **Accessibility labels** | Human-readable description | Screen readers, AI understanding |
-| **Semantic roles** | Element type/behavior | Accessibility, AI categorization |
+| Attribute Type | Purpose | Consumers |
+|----------------|---------|-----------|
+| **Stable identifiers** (`data-component`, `data-id`) | Programmatic targeting | Fullstory, Tests, CUAs |
+| **Element names** (`data-fs-element`) | Human-readable element identity | Fullstory analytics, CUAs |
+| **ARIA roles** (`role`) | Element interaction type | Screen readers, CUAs, a11y tree |
+| **ARIA labels** (`aria-label`) | Accessible name | Screen readers, CUAs |
+| **ARIA state** (`aria-checked`, `aria-pressed`) | Current selection/toggle state | Screen readers, CUAs |
 
-**Best Practice**: Use BOTH stable identifiers AND accessibility attributes. They serve complementary purposes.
+**Best Practice**: Every interactive element should have BOTH stable identifiers AND ARIA attributes. They serve complementary purposes — stable IDs for Fullstory and test targeting, ARIA for the accessibility tree that CUAs and screen readers navigate.
+
+### ARIA Pairing Guide
+
+When decorating interactive elements with `data-*` attributes, pair them with the appropriate ARIA attributes:
+
+| Element Type | Stable Selector | ARIA Pairing |
+|-------------|----------------|--------------|
+| Clickable `<div>` acting as a button | `data-component="button"` `data-id="add-to-cart"` `data-fs-element="Add to Cart Button"` | `role="button"` `tabindex="0"` `aria-label="Add to cart"` |
+| Selectable option (size, color) | `data-component="swatch"` `data-id="size-xl"` `data-fs-element="Size: XL"` | `role="radio"` `tabindex="0"` `aria-checked="true\|false"` |
+| Group of selectable options | `data-component="size-selector"` `data-fs-element="Size Options"` | `role="radiogroup"` `aria-label="Size selection"` |
+| Toggle/filter chip | `data-component="filter"` `data-id="price-range"` `data-fs-element="Filter: Price"` | `role="button"` `tabindex="0"` `aria-pressed="true\|false"` |
+| Disabled option | `data-component="swatch"` `data-state="disabled"` | `role="radio"` `aria-disabled="true"` |
+| Search area | `data-section="search"` | `role="search"` |
+| Navigation bar | `data-section="main-nav"` | `role="navigation"` `aria-label="Main navigation"` |
+| Breadcrumb | `data-component="breadcrumb"` | `role="navigation"` `aria-label="Breadcrumb"` |
+
+**Why this matters for CUAs**: Without ARIA roles, a `<div>` with `data-fs-element="Add to Cart Button"` appears as `generic` in the accessibility tree — invisible to agents as an interactive element. With `role="button"`, it appears as `button "Add to cart"` — immediately clickable. The `data-fs-element` name enriches Fullstory analytics; the ARIA role makes the same element navigable by agents.
 
 ---
 

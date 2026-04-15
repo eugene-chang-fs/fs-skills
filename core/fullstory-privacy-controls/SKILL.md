@@ -48,6 +48,14 @@ Fullstory's Privacy Controls allow developers to control what data is captured a
 | **Mask** | ⚠️ Structure only (text **never** sent — wireframed locally) | ✅ Yes | PII, names, emails, addresses |
 | **Unmask** | ✅ Everything | ✅ Yes | Public content, navigation, buttons |
 
+### Complementary: `data-fs-classification`
+
+Privacy controls determine **whether data leaves the device**. `data-fs-classification` is a separate layer for data that **does reach Fullstory** — it controls **who in your organization can view it**.
+
+> exclude/mask govern the *data pipeline*; `data-fs-classification` governs *access control* once data is in Fullstory.
+
+Set via `setAttribute` (see [Element Properties](../fullstory-element-properties/SKILL.md)). Enum: `pii` · `financial` · `restricted` · `unrestricted`
+
 ### Privacy Hierarchy (Most → Least Restrictive)
 
 ```

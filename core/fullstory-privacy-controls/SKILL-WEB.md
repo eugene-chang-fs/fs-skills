@@ -34,6 +34,21 @@ related_skills:
 <div class="fs-unmask">...</div>
 ```
 
+### Complementary: `data-fs-classification`
+
+Privacy classes control **what reaches Fullstory**. `data-fs-classification` controls **who can view it** once it does — apply both when appropriate:
+
+```html
+<!-- fs-mask: text wireframed on-device, never sent in plain text -->
+<!-- data-fs-classification: reaches FS, but only PII-permissioned users can view it -->
+<input type="email" class="fs-mask" data-fs-classification="pii" />
+
+<!-- fs-exclude: never sent at all — classification irrelevant -->
+<input type="password" class="fs-exclude" />
+```
+
+Enum: `pii` · `financial` · `restricted` · `unrestricted`
+
 ### Legacy Classes (Still Supported)
 
 ```html
@@ -78,6 +93,7 @@ module.exports = {
     id="email" 
     name="email" 
     class="fs-mask"
+    data-fs-classification="pii"
   />
   
   <label for="password">Password</label>
@@ -103,7 +119,7 @@ module.exports = {
 <!-- GOOD: User profile with appropriate masking -->
 <div class="user-profile">
   <!-- Mask PII but allow click tracking -->
-  <div class="profile-header fs-mask">
+  <div class="profile-header fs-mask" data-fs-classification="pii">
     <img src="avatar.jpg" alt="User avatar" />
     <h2>John Smith</h2>  <!-- Masked: appears as "████ █████" -->
     <p>john.smith@company.com</p>  <!-- Masked -->

@@ -68,6 +68,8 @@ Button("Buy") { }.fsAddClasses(["cta", "primary"])
 
 For privacy classes (`.mask`, `.unmask`, `.exclude`, etc.), see [fullstory-privacy-controls](../fullstory-privacy-controls/SKILL-MOBILE.md).
 
+`data-fs-classification` is also a system attribute settable via `FS.setAttribute` — it controls **who in your org can view** this element's captured data in Fullstory (as opposed to privacy classes, which control whether data is sent at all). Enum: `pii` · `financial` · `restricted` · `unrestricted`
+
 ### ✅ GOOD Implementation Examples
 
 #### Product Card with Comprehensive Properties
@@ -108,6 +110,7 @@ class ProductCardView: UIView {
         
         // Name the element
         FS.setAttribute(self, attributeName: "data-fs-element", attributeValue: "Product Card")
+        FS.setAttribute(self, attributeName: "data-fs-classification", attributeValue: "unrestricted") // who can view in FS
         
         // Add class for identification/filtering (optional)
         if product.isOnSale {
