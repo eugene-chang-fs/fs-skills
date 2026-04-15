@@ -36,6 +36,22 @@ related_skills:
 | Flutter | `FS.mask(key)`, `FS.unmask(key)`, `FS.exclude(key)` |
 | React Native | `fsClass="fs-mask"`, `fsClass="fs-unmask"`, `fsClass="fs-exclude"` |
 
+### Complementary: `data-fs-classification`
+
+Privacy APIs control **what reaches Fullstory**. `data-fs-classification` controls **who can view it** once it does — set it via `FS.setAttribute` alongside privacy calls:
+
+```swift
+// FS.mask: text wireframed on-device, never sent in plain text
+// data-fs-classification: reaches FS, but only PII-permissioned users can view it
+FS.mask(emailField)
+FS.setAttribute(emailField, attributeName: "data-fs-classification", attributeValue: "pii")
+
+// FS.exclude: never sent at all — classification irrelevant
+FS.exclude(passwordField)
+```
+
+Enum: `pii` · `financial` · `restricted` · `unrestricted`
+
 ---
 
 ## iOS (Swift/SwiftUI)
@@ -62,6 +78,7 @@ import FullStory
 
 // UIKit — mask/exclude sensitive fields
 FS.mask(emailField)
+FS.setAttribute(emailField, attributeName: "data-fs-classification", attributeValue: "pii") // controls who can view in FS
 FS.exclude(passwordField)
 ssnField.fsExclude()
 
@@ -92,6 +109,7 @@ class LoginViewController: UIViewController {
     private func configurePrivacy() {
         // Mask email (PII but structure useful)
         FS.mask(emailTextField)
+        FS.setAttribute(emailTextField, attributeName: "data-fs-classification", attributeValue: "pii") // controls who can view in FS
         
         // Exclude password (never capture credentials)
         FS.exclude(passwordTextField)

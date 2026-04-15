@@ -30,6 +30,7 @@ Element properties are defined using HTML data attributes:
 | `data-fs-properties-schema` | JSON object defining which attributes to capture and their types | Yes |
 | `data-fs-element` | Names the element for use in Fullstory | No (recommended) |
 | `data-{property-name}` | The actual property values | Yes |
+| `data-fs-classification` | System attribute — controls who in your org can view this element's captured data in Fullstory. Enum: `pii` · `financial` · `restricted` · `unrestricted`. See [Privacy Controls](../fullstory-privacy-controls/SKILL-WEB.md). | No |
 
 ### Schema Structure
 
@@ -104,7 +105,8 @@ Element properties are defined using HTML data attributes:
       "name": "productTags"
     }
   }'
-  data-fs-element="Product Card">
+  data-fs-element="Product Card"
+  data-fs-classification="unrestricted">
   
   <button 
     class="add-to-cart"
@@ -717,6 +719,36 @@ function setProductCardProperties(
 4. **Check the Inspector** for element properties
 5. **Verify all properties appear** with correct names and values
 6. **Test filtering** using the captured properties
+
+---
+
+## ARIA and CUA Considerations
+
+Element properties serve both Fullstory analytics and Computer Use Agent (CUA) data reasoning.
+
+### Mirror `data-fs-element` in `aria-label`
+
+When the visible text of an element is insufficient to describe it (e.g., an image-only swatch, an icon button), the `data-fs-element` value should be mirrored in `aria-label`:
+
+```html
+<!-- Fullstory sees: "Color: New Birch (Chiefs)" -->
+<!-- CUA sees: radio "New Birch - Chiefs variant" in the a11y tree -->
+<div
+  data-fs-element="Color: New Birch (Chiefs)"
+  data-color-name="New Birch"
+  data-variant-id="687132"
+  data-fs-properties-schema='{"data-color-name":{"type":"str","name":"colorName"},"data-variant-id":{"type":"str","name":"variantId"}}'
+  role="radio"
+  aria-label="New Birch - Chiefs variant"
+  aria-checked="true"
+>
+  <img src="swatch.jpg" alt="New Birch">
+</div>
+```
+
+### Property Schemas for CUA Data Reasoning
+
+CUAs can read `data-*` attributes directly from the DOM. The `data-fs-properties-schema` JSON tells both Fullstory and CUAs what typed business data is available and how to interpret it. For example, a CUA tasked with "find products under $20" can read `data-product-price="16.97"` and reason about it as a `real` number rather than parsing `"$16.97"` from rendered text.
 
 ---
 

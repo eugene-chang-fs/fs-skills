@@ -91,7 +91,7 @@ void main() {
 
 **Example after:**
 ```dart
-import 'package:fullstory_capture/fullstory_capture.dart';
+import 'package:fullstory_flutter/fullstory_flutter.dart';
 
 void main() {
   runFullstoryApp(const MyApp());
@@ -115,7 +115,7 @@ void main() {
 
 **Example after:**
 ```dart
-import 'package:fullstory_capture/fullstory_capture.dart';
+import 'package:fullstory_flutter/fullstory_flutter.dart';
 
 void main() {
   runFullstoryWidget(const MyApp());
@@ -141,7 +141,7 @@ void main() async {
 
 **Example after:**
 ```dart
-import 'package:fullstory_capture/fullstory_capture.dart';
+import 'package:fullstory_flutter/fullstory_flutter.dart';
 
 void main() async {
   FullstoryBinding.ensureInitialized();
@@ -159,7 +159,7 @@ void main() async {
 For **every `.dart` file modified** by any of the replacements above, add this import if it is not already present:
 
 ```dart
-import 'package:fullstory_capture/fullstory_capture.dart';
+import 'package:fullstory_flutter/fullstory_flutter.dart';
 ```
 
 Place it with the other import statements at the top of the file (after any `dart:` imports, with Flutter/package imports).
@@ -229,7 +229,7 @@ MaterialApp(
 | 5a | Replace `runApp(` → `runFullstoryApp(` | `lib/main.dart` (and any other `.dart` files with `runApp`) |
 | 5b | Replace `runWidget(` → `runFullstoryWidget(` | Any `.dart` files with `runWidget` |
 | 5c | Replace `WidgetsFlutterBinding.ensureInitialized()` → `FullstoryBinding.ensureInitialized()` | Any `.dart` files with the binding call |
-| 5d | Add `import 'package:fullstory_capture/fullstory_capture.dart';` | Every `.dart` file modified in 5a–5c |
+| 5d | Add `import 'package:fullstory_flutter/fullstory_flutter.dart';` | Every `.dart` file modified in 5a–5c |
 | 5e | Grep for `navigatorObservers:` / `MaterialApp` / `CupertinoApp` / `WidgetsApp`; if found, add `FSNavigatorObserver()` and its import | Any `.dart` files with Navigator usage |
 
 ---

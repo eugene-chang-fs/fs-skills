@@ -1167,7 +1167,7 @@ When helping web developers implement stable selectors:
 2. **Five core attributes**: `data-component` (type), `data-id` (instance), `data-section` (area), `data-position` (slot), `data-state` (state)
 3. **Ask about approach**: Framework (shared components) vs Individual Element decoration
 4. **Combine with Element Properties** — `data-fs-element` for Fullstory analytics
-5. **Combine with ARIA** — `aria-label` for accessibility + AI understanding
+5. **Always pair with ARIA** — every `data-fs-element` on an interactive `<div>` needs a corresponding `role` and `aria-label`. See the ARIA Pairing Guide in [SKILL.md](./SKILL.md) for the full mapping. Without ARIA, the element is invisible to CUAs and screen readers regardless of its `data-*` decoration
 
 ### Framework-Specific Notes
 
