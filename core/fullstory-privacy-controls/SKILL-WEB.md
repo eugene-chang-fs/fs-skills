@@ -34,6 +34,18 @@ related_skills:
 <div class="fs-unmask">...</div>
 ```
 
+### Choosing between mask and exclude: content leak vs. interaction leak
+
+Masking and exclusion defend against two *different* leaks. Decide by asking which applies — classifying the text content alone is **not** enough.
+
+**Content leak — what the value looks like.** `fs-mask` wireframes the text but still transmits its **shape (length + spacing)** and still keeps the element (and its events) in the recording. That's safe only when the shape doesn't narrow the sensitive value:
+- Safe to `fs-mask`: high-cardinality values where length reveals little — names, free-text notes, email addresses.
+- Must `fs-exclude`: values where length or format nearly determines the answer — income/amounts (digit count reveals magnitude), SSNs, dates of birth, account/card numbers. Quick test: if the field has fewer than ~10 realistic values, or its length maps onto a sensitive magnitude/category, masking leaks it → exclude.
+
+**Interaction leak — what *touching* it reveals.** Masking does **not** suppress interaction events, and `fs-unmask`ing a *static* label does not make it safe when the label identifies a *choice*. For selection controls (radio, checkbox, select), **which option the user picks is revealed by the click on that option's position — whether or not the label text is masked.** "It's just static copy" is a trap: unmasking the option label exposes the identifying choice outright, and even left masked the interaction still leaks it.
+
+> **Rule for identifying selections:** if *which option a user selects* is itself sensitive (gender, filing status, income band, health condition, political/religious choice), `fs-exclude` the **whole control/group** — never `fs-unmask` the option labels. Only exclusion blocks the interaction events and the subtree. Reserve `fs-unmask` for controls whose selection is non-identifying (theme, "remember me", generic preferences).
+
 ### Complementary: `data-fs-classification`
 
 Privacy classes control **what reaches Fullstory**. `data-fs-classification` controls **who can view it** once it does — apply both when appropriate:
@@ -150,7 +162,9 @@ module.exports = {
 ```html
 <!-- GOOD: Healthcare form with HIPAA-appropriate privacy -->
 <form class="patient-intake-form">
-  <!-- PHI must be excluded, not just masked -->
+  <!-- Identifying selection + PHI: exclude the whole GROUP, don't just mask.
+       See "content leak vs. interaction leak" above — masking a selection still
+       leaks the choice via the interaction, and the option labels are not safe to unmask. -->
   <fieldset class="fs-exclude">
     <legend>Medical History</legend>
     <label>Current Medications</label>
@@ -307,6 +321,31 @@ module.exports = {
   </div>
 </body>
 ```
+
+### Example 7: Identifying Selection — Exclude the Whole Control
+
+The control type doesn't matter (radio, checkbox, `<select>`, button group) — what matters is whether *which option the user picks* is identifying.
+
+```html
+<!-- GOOD: the CHOICE is identifying, so exclude the whole control.
+     Do NOT unmask the options — a masked selection still leaks the choice
+     via the interaction, and unmasking exposes it outright. -->
+<label for="marital">Marital Status</label>
+<select id="marital" name="marital" class="fs-exclude">
+  <option value="single">Single</option>
+  <option value="married">Married</option>
+  <option value="widowed">Widowed</option>
+</select>
+
+<!-- CONTRAST: a non-identifying preference — the interaction is harmless,
+     so leave it at the default mask, or unmask it for analytics. -->
+<label class="fs-unmask">Remember me <input type="checkbox" /></label>
+```
+
+**Why this is good:**
+- ✅ Excluding the `<select>` blocks the selected value, its `<option>` subtree, **and** the change/click events — the only way to hide *which* option was chosen
+- ❌ Unmasking the options would expose the choice — static option text is **not** safe when it labels an identifying selection
+- ✅ The "Remember me" toggle is treated differently precisely because its selection isn't identifying — a non-identifying choice can stay masked or be unmasked for analytics
 
 ---
 
